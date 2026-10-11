@@ -14,33 +14,59 @@ function useScrollState() {
   });
 
   useEffect(() => {
+    // Section positions are cached and refreshed only when layout changes, so a
+    // scroll frame does arithmetic instead of nine getBoundingClientRect reads.
+    let tops: number[] = [];
+    let heroBottom = 0;
+    let docHeight = 0;
+    const docTop = (el: HTMLElement) => {
+      let y = 0;
+      for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+      return y;
+    };
+    const cache = () => {
+      tops = sectionOrder.map((id) => {
+        const el = document.getElementById(id);
+        return el ? docTop(el) : Infinity;
+      });
+      const hero = document.getElementById("hero");
+      heroBottom = hero ? docTop(hero) + hero.offsetHeight : window.innerHeight;
+      docHeight = document.documentElement.scrollHeight;
+    };
+
     let frame = 0;
     const measure = () => {
       frame = 0;
       const vh = window.innerHeight;
-      const hero = document.getElementById("hero");
-      const heroBottom = hero ? hero.getBoundingClientRect().bottom : vh;
+      const y = window.scrollY;
       // A section is active once its top crosses 50% of the viewport.
       let active: SectionId = "hero";
-      for (const id of sectionOrder) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= vh * 0.5) active = id;
-      }
+      sectionOrder.forEach((id, i) => {
+        if (tops[i] - y <= vh * 0.5) active = id;
+      });
       // Contact is short: at the very bottom of the page it should win.
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) active = "contact";
-      const pastHero = heroBottom < vh * 0.55;
+      if (vh + y >= docHeight - 4) active = "contact";
+      const pastHero = heroBottom - y < vh * 0.55;
       setState((s) => (s.active === active && s.pastHero === pastHero ? s : { active, pastHero }));
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(measure);
     };
+    const onLayout = () => {
+      cache();
+      onScroll();
+    };
+    cache();
     measure();
+    const ro = new ResizeObserver(onLayout);
+    ro.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onLayout);
     return () => {
       cancelAnimationFrame(frame);
+      ro.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onLayout);
     };
   }, []);
 
@@ -71,17 +97,18 @@ function Logo({ collapsed }: { collapsed: boolean }) {
       className="fixed left-4 top-5 z-50 flex items-center gap-3 sm:left-6"
     >
       <span
-        className="grid size-9 place-items-center rounded-full border text-[11px] font-bold tracking-tight transition-colors duration-300"
+        className="hit grid size-11 place-items-center rounded-full border text-[13px] font-bold tracking-tight transition-[background-color,border-color,color,box-shadow] duration-300"
         style={{
           borderColor: collapsed ? "var(--ink)" : "rgba(28,31,51,.35)",
           background: collapsed ? "var(--ink)" : "transparent",
           color: collapsed ? "#fff" : "var(--ink)",
+          boxShadow: collapsed ? "0 0 0 1px rgba(255,255,255,.22), 0 6px 18px -8px rgba(28,31,51,.5)" : "none",
         }}
       >
         LD
       </span>
       <span
-        className="hidden text-[13px] text-muted transition-[opacity,transform] duration-300 sm:inline"
+        className="hidden text-[15px] text-muted transition-[opacity,transform] duration-300 sm:inline"
         style={{
           opacity: collapsed ? 0 : 1,
           transform: collapsed ? "translateX(-8px)" : "none",
@@ -115,9 +142,9 @@ function Nav({ active }: { active: SectionId }) {
       {/* desktop pill */}
       <nav
         aria-label="Primary"
-        className="fixed right-6 top-5 z-50 hidden rounded-full border p-1 md:block"
+        className="fixed right-6 top-5 z-50 hidden rounded-full border p-[5px] lg:block"
         style={{
-          background: "rgba(255,255,255,.72)",
+          background: "rgba(255,255,255,.88)",
           backdropFilter: "blur(14px)",
           WebkitBackdropFilter: "blur(14px)",
           borderColor: "rgba(28,31,51,.06)",
@@ -143,7 +170,7 @@ function Nav({ active }: { active: SectionId }) {
                     e.preventDefault();
                     go(item.id);
                   }}
-                  className="relative block rounded-full px-3.5 py-2 text-[12px] font-medium leading-none transition-colors duration-300 lg:px-3.5"
+                  className="relative block rounded-full px-[18px] py-[12px] text-[14.5px] font-medium leading-none transition-colors duration-300"
                   style={{ color: isActive ? "#fff" : "var(--ink)" }}
                 >
                   {item.label}
@@ -160,7 +187,7 @@ function Nav({ active }: { active: SectionId }) {
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="fixed right-4 top-5 z-[60] grid size-10 place-items-center rounded-full border md:hidden"
+        className="fixed right-4 top-5 z-[60] grid size-11 place-items-center rounded-full border sm:right-6 lg:hidden"
         style={{
           background: "rgba(255,255,255,.8)",
           backdropFilter: "blur(14px)",
@@ -183,7 +210,7 @@ function Nav({ active }: { active: SectionId }) {
         {open && (
           <motion.div
             key="sheet"
-            className="fixed inset-0 z-[55] md:hidden"
+            className="fixed inset-0 z-[55] lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -198,7 +225,7 @@ function Nav({ active }: { active: SectionId }) {
             />
             <motion.nav
               aria-label="Primary"
-              className="glass absolute inset-x-4 top-[76px] rounded-[24px] p-2"
+              className="glass absolute inset-x-4 top-[80px] rounded-[24px] p-2 sm:left-auto sm:right-6 sm:w-[360px]"
               initial={{ y: -12, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -12, opacity: 0 }}
@@ -215,7 +242,7 @@ function Nav({ active }: { active: SectionId }) {
                           e.preventDefault();
                           go(item.id);
                         }}
-                        className="flex items-center justify-between rounded-2xl px-4 py-3.5 text-[15px] font-medium"
+                        className="flex items-center justify-between rounded-2xl px-4 py-4 text-[17px] font-medium"
                         style={{
                           background: isActive ? "var(--ink)" : "transparent",
                           color: isActive ? "#fff" : "var(--ink)",
@@ -247,7 +274,7 @@ function PauseButton({ visible }: { visible: boolean }) {
       aria-label={heroPlaying ? "Pause hero animation" : "Play hero animation"}
       aria-pressed={!heroPlaying}
       tabIndex={visible ? 0 : -1}
-      className="fixed right-4 top-[76px] z-40 grid size-8 place-items-center rounded-full bg-ink text-white shadow-[0_6px_16px_-6px_rgba(28,31,51,.5)] transition-[opacity,transform] duration-300 sm:right-6 md:top-[68px]"
+      className="hit fixed right-[18px] top-[78px] z-40 grid size-9 place-items-center rounded-full bg-ink text-white shadow-[0_6px_16px_-6px_rgba(28,31,51,.5)] transition-[opacity,transform] duration-300 sm:right-[26px] lg:right-7 lg:top-[84px]"
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? "none" : "translateY(-6px)",

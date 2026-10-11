@@ -27,8 +27,9 @@ Everything personal lives in [`lib/site.ts`](lib/site.ts):
 | Section | File |
 |---|---|
 | Fixed logo, nav pill + scroll-spy, hero pause button, mobile menu | `components/chrome.tsx` |
-| Lenis smooth scroll, reduced-motion + media-query hooks | `components/providers.tsx` |
-| Reveal, section label, heading, pill button | `components/ui.tsx` |
+| Lenis smooth scroll, reduced-motion / media-query / fine-pointer hooks, `useScrollProgress` (cheap scroll-linked progress), `useNearViewport` (pause off-screen work) | `components/providers.tsx` |
+| Scroll-driven page colour (cream → honey → dark Contact finale) and film grain | `components/backdrop.tsx` |
+| Reveal, section label, heading, pill button, magnetic wrapper, lit-border handlers | `components/ui.tsx` |
 | Hero | `components/hero.tsx`, `components/character.tsx` |
 | About + lanyard ID card | `components/about.tsx`, `components/id-card.tsx` |
 | Skills periodic table | `components/skills.tsx`, `lib/skills.ts`, `lib/icons.tsx` |
@@ -38,4 +39,13 @@ Everything personal lives in [`lib/site.ts`](lib/site.ts):
 | Pinned achievements carousel | `components/achievements.tsx` |
 | Contact | `components/contact.tsx` |
 
-Responsive behaviour follows spec §14: below 1024px About stacks, the Skills grid goes to 4 columns, Work becomes a tap accordion, the timeline moves to the left edge and Achievements becomes a swipeable row. Below 768px the nav becomes a menu sheet. `prefers-reduced-motion` turns off smooth scroll, the pendulum, the blur/slide reveals and the horizontal pin.
+## Interaction notes
+
+- Hero: layers shift with the pointer, the character's eyes and head follow it, and the planes separate as you scroll away.
+- ID card: the whole lanyard swings from the strap's top; drag or swipe the card to swing it, click or tap to flip.
+- Work pins on desktop (≥1024px wide, ≥820px tall) and scrolling opens panels 01 → 02 → 03; hovering still opens any panel.
+- Achievements pins for 300vh, counts its numbers up, then fades into Contact.
+- Every pointer effect is mouse-only; every continuous animation stops when its section is off screen.
+- When using `useScroll` from framer-motion with a `target`, prefer `useScrollProgress` instead: framer re-measures each target on every scroll frame.
+
+Responsive behaviour follows spec §14: below 1024px About stacks, the Skills grid goes to 4 columns, Work becomes a tap accordion, the timeline moves to the left edge and Achievements becomes a swipeable row. Below 1024px the nav becomes a menu sheet. `prefers-reduced-motion` turns off smooth scroll, the pendulum, the blur/slide reveals and the horizontal pin.

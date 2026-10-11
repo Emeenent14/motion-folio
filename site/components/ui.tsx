@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, type HTMLMotionProps } from "framer-motion";
-import type { ReactNode } from "react";
+import { motion, useSpring, type HTMLMotionProps } from "framer-motion";
+import { useRef, type ReactNode } from "react";
 import { usePrefersReducedMotion, useSite } from "./providers";
 
 export const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
@@ -11,7 +11,11 @@ export const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
 export const REVEAL_VIEWPORT = { once: true, margin: "0px 0px -15% 0px" } as const;
 
 export const revealHidden = { opacity: 0, y: 32, filter: "blur(10px)" };
-export const revealShown = { opacity: 1, y: 0, filter: "blur(0px)" };
+/**
+ * `filter: none` once settled: a lingering `blur(0px)` still creates a filter
+ * layer, costs paint, and stops any `backdrop-filter` inside from seeing through.
+ */
+export const revealShown = { opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } };
 
 /**
  * Transition for a reveal. Initial states never depend on the reduced-motion
@@ -66,7 +70,7 @@ export function Heading({
   serif,
   stacked = false,
   className = "",
-  size = "clamp(40px, 4.6vw, 68px)",
+  size = "clamp(44px, 5.4vw, 84px)",
   as: Tag = "h2",
 }: {
   sans: ReactNode;
@@ -77,14 +81,12 @@ export function Heading({
   as?: "h1" | "h2" | "h3";
 }) {
   const reduced = usePrefersReducedMotion();
-  const hidden = revealHidden;
-  const shown = revealShown;
   return (
     <Tag className={`display mt-4 ${className}`} style={{ fontSize: size }}>
       <motion.span
         className="inline-block"
-        initial={hidden}
-        whileInView={shown}
+        initial={revealHidden}
+        whileInView={revealShown}
         viewport={REVEAL_VIEWPORT}
         transition={revealTransition(reduced)}
       >
@@ -95,8 +97,8 @@ export function Heading({
           {stacked ? <br /> : " "}
           <motion.span
             className="serif-accent inline-block"
-            initial={hidden}
-            whileInView={shown}
+            initial={revealHidden}
+            whileInView={revealShown}
             viewport={REVEAL_VIEWPORT}
             transition={revealTransition(reduced, 0.12)}
           >
@@ -108,6 +110,55 @@ export function Heading({
   );
 }
 
+/**
+ * Pointer handlers that light an element's `.lit` border where the cursor is.
+ * Writes CSS variables directly, so moving the pointer never re-renders React.
+ */
+export function litHandlers() {
+  return {
+    onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
+      if (e.pointerType !== "mouse") return;
+      const el = e.currentTarget;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      el.style.setProperty("--my", `${e.clientY - r.top}px`);
+      el.style.setProperty("--lit", "1");
+    },
+    onPointerLeave: (e: React.PointerEvent<HTMLElement>) => {
+      e.currentTarget.style.setProperty("--lit", "0");
+    },
+  };
+}
+
+/** Drifts its child up to `strength` px toward the cursor (mouse only). */
+export function Magnetic({ children, strength = 6, className = "" }: { children: ReactNode; strength?: number; className?: string }) {
+  const reduced = usePrefersReducedMotion();
+  const ref = useRef<HTMLSpanElement>(null);
+  const x = useSpring(0, { stiffness: 220, damping: 16, mass: 0.6 });
+  const y = useSpring(0, { stiffness: 220, damping: 16, mass: 0.6 });
+  return (
+    <motion.span
+      ref={ref}
+      className={`inline-flex ${className}`}
+      style={{ x, y }}
+      onPointerMove={(e) => {
+        if (reduced || e.pointerType !== "mouse" || !ref.current) return;
+        const r = ref.current.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+        const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+        x.set(Math.max(-1, Math.min(1, dx)) * strength);
+        y.set(Math.max(-1, Math.min(1, dy)) * strength);
+      }}
+      onPointerLeave={() => {
+        x.set(0);
+        y.set(0);
+      }}
+    >
+      {children}
+    </motion.span>
+  );
+}
+
 type Glyph = "down" | "right" | "up-right";
 const GLYPHS: Record<Glyph, string> = { down: "↓", right: "→", "up-right": "↗" };
 
@@ -116,6 +167,7 @@ type PillProps = {
   glyph?: Glyph;
   children: ReactNode;
   className?: string;
+  magnetic?: boolean;
 } & (
   | { href: string; download?: boolean | string; external?: boolean; scrollTo?: never; onClick?: never }
   | { scrollTo: string; href?: never; download?: never; external?: never; onClick?: never }
@@ -124,9 +176,9 @@ type PillProps = {
 
 /** The universal pill button. Renders a link, a smooth-scroll link, or a button. */
 export function Pill(props: PillProps) {
-  const { variant = "primary", glyph, children, className = "" } = props;
+  const { variant = "primary", glyph, children, className = "", magnetic = false } = props;
   const { scrollTo } = useSite();
-  const cls = `pill ${variant === "primary" ? "pill-primary" : "pill-ghost"} ${className}`;
+  const cls = `pill ${variant === "primary" ? "pill-primary" : "pill-ghost"} ${magnetic ? "w-full justify-center" : ""} ${className}`;
   const inner = (
     <>
       <span>{children}</span>
@@ -138,9 +190,10 @@ export function Pill(props: PillProps) {
     </>
   );
 
+  let el: ReactNode;
   if ("scrollTo" in props && props.scrollTo) {
     const target = props.scrollTo;
-    return (
+    el = (
       <a
         href={target}
         className={cls}
@@ -152,9 +205,8 @@ export function Pill(props: PillProps) {
         {inner}
       </a>
     );
-  }
-  if ("href" in props && props.href) {
-    return (
+  } else if ("href" in props && props.href) {
+    el = (
       <a
         href={props.href}
         className={cls}
@@ -164,10 +216,12 @@ export function Pill(props: PillProps) {
         {inner}
       </a>
     );
+  } else {
+    el = (
+      <button type="button" className={cls} onClick={props.onClick}>
+        {inner}
+      </button>
+    );
   }
-  return (
-    <button type="button" className={cls} onClick={props.onClick}>
-      {inner}
-    </button>
-  );
+  return magnetic ? <Magnetic>{el}</Magnetic> : el;
 }

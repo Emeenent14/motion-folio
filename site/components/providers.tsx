@@ -1,7 +1,7 @@
 "use client";
 
 import Lenis from "lenis";
-import { MotionConfig } from "framer-motion";
+import { MotionConfig, useScroll, useTransform } from "framer-motion";
 import {
   createContext,
   useCallback,
@@ -57,6 +57,76 @@ export function useMediaQuery(query: string, serverValue = true) {
     () => window.matchMedia(query).matches,
     () => serverValue,
   );
+}
+
+/** True on devices with a mouse/trackpad that can hover. False during SSR. */
+export function useFinePointer() {
+  return useMediaQuery("(hover: hover) and (pointer: fine)", false);
+}
+
+/**
+ * Tracks whether an element is near the viewport (not once-only), so
+ * continuous animations can stop while it is off screen.
+ */
+export function useNearViewport<T extends Element>(ref: React.RefObject<T | null>, margin = "200px") {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: margin });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, margin]);
+  return near;
+}
+
+/** [element fraction, viewport fraction]: [0, 1] means "element top meets viewport bottom". */
+export type ScrollEdge = readonly [number, number];
+
+function documentTop(el: HTMLElement) {
+  // offsetTop chain ignores transforms, so in-flight reveal offsets don't skew it
+  let y = 0;
+  let node: HTMLElement | null = el;
+  while (node) {
+    y += node.offsetTop;
+    node = node.offsetParent as HTMLElement | null;
+  }
+  return y;
+}
+
+/**
+ * Scroll progress (0…1) of an element between two edges, like framer's
+ * useScroll({ target, offset }) but measured only on resize: framer re-walks the
+ * element's offsetParent chain on every scroll frame for every target, which with
+ * a dozen targets dominated scroll cost on slower phones.
+ */
+export function useScrollProgress(ref: React.RefObject<HTMLElement | null>, start: ScrollEdge, end: ScrollEdge) {
+  const { scrollY } = useScroll();
+  const [range, setRange] = useState<[number, number]>([1e6, 1e6 + 1]);
+  const [s0, s1] = start;
+  const [e0, e1] = end;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const top = documentTop(el);
+      const h = el.offsetHeight;
+      const vh = window.innerHeight;
+      const a = top + h * s0 - vh * s1;
+      const b = top + h * e0 - vh * e1;
+      setRange([a, b > a ? b : a + 1]);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    ro.observe(el);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [ref, s0, s1, e0, e1]);
+  return useTransform(scrollY, range, [0, 1], { clamp: true });
 }
 
 export function SiteProvider({ children }: { children: ReactNode }) {

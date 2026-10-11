@@ -1,5 +1,6 @@
 import { About } from "@/components/about";
 import { Achievements } from "@/components/achievements";
+import { Backdrop } from "@/components/backdrop";
 import { Certifications } from "@/components/certifications";
 import { SiteChrome } from "@/components/chrome";
 import { Contact } from "@/components/contact";
@@ -12,6 +13,7 @@ import { Work } from "@/components/work";
 export default function Home() {
   return (
     <SiteProvider>
+      <Backdrop />
       <SiteChrome />
       <main className="overflow-x-clip">
         <Hero />

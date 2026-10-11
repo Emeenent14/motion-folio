@@ -1,8 +1,8 @@
 "use client";
 
-import { animate, motion, useMotionValue, useTransform } from "framer-motion";
+import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from "framer-motion";
 import { useRef, useState } from "react";
-import { usePrefersReducedMotion } from "./providers";
+import { usePrefersReducedMotion, useScrollProgress } from "./providers";
 import { Heading, Reveal, REVEAL_VIEWPORT, revealTransition, SectionLabel } from "./ui";
 
 const CERTS = [
@@ -28,6 +28,14 @@ export function Certifications() {
   const bottom = useMotionValue(0);
   const height = useTransform(() => bottom.get() - top.get());
   const opacity = useMotionValue(0);
+
+  // the sticky column tracks reading position through the list
+  const scrollYProgress = useScrollProgress(listRef, [0, 0.75], [1, 0.55]);
+  const [reading, setReading] = useState(1);
+  useMotionValueEvent(scrollYProgress, "change", (p) => {
+    const n = Math.min(CERTS.length, Math.max(1, Math.ceil(p * CERTS.length)));
+    setReading((r) => (r === n ? r : n));
+  });
 
   const moveTo = (i: number) => {
     const list = listRef.current;
@@ -65,9 +73,18 @@ export function Certifications() {
           <SectionLabel index="04" label="Certifications" />
           <Heading sans="Always" serif="learning." stacked />
           <Reveal delay={0.15}>
-            <p className="mt-5 max-w-[300px] text-[13px] leading-relaxed text-muted">
+            <p className="mt-5 max-w-[340px] text-[16px] leading-relaxed text-muted">
               8 certifications across databases, cloud, languages and data science.
             </p>
+          </Reveal>
+          <Reveal delay={0.22} className="mt-8 hidden max-w-[260px] lg:block">
+            <p className="font-mono text-[13px] tracking-[0.12em] text-ink" aria-hidden>
+              <span className="inline-block w-[2ch] tabular-nums">{String(reading).padStart(2, "0")}</span>
+              <span className="text-muted"> / {String(CERTS.length).padStart(2, "0")}</span>
+            </p>
+            <div aria-hidden className="mt-3 h-px w-full bg-ink/10">
+              <motion.div className="h-full origin-left bg-ink" style={{ scaleX: scrollYProgress }} />
+            </div>
           </Reveal>
         </div>
 
@@ -92,29 +109,35 @@ export function Certifications() {
                   key={title}
                   variants={{
                     hidden: { opacity: 0, y: 24, filter: "blur(8px)" },
-                    shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: revealTransition(reduced, 0, 0.8) },
+                    shown: {
+                      opacity: 1,
+                      y: 0,
+                      filter: "blur(0px)",
+                      transition: revealTransition(reduced, 0, 0.8),
+                      transitionEnd: { filter: "none" },
+                    },
                   }}
                   onMouseEnter={() => moveTo(i)}
                   onFocus={() => moveTo(i)}
                   onBlur={leave}
                   tabIndex={0}
-                  className="relative flex min-h-[76px] items-center gap-5 border-b border-hairline py-3 outline-none first:border-t"
+                  className="relative flex min-h-[88px] items-center gap-5 border-b border-hairline py-3.5 outline-none first:border-t"
                 >
                   <span
-                    className="w-6 shrink-0 font-mono text-[10px] transition-colors duration-200"
+                    className="w-7 shrink-0 font-mono text-[12px] transition-colors duration-200"
                     style={{ color: on ? "rgba(255,255,255,.6)" : "var(--muted)" }}
                   >
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span
-                      className="block text-[17px] font-medium leading-snug transition-colors duration-200"
+                      className="block text-[20px] font-medium leading-snug transition-colors duration-200 max-sm:text-[18px]"
                       style={{ color: on ? "#fff" : "var(--ink)" }}
                     >
                       {title}
                     </span>
                     <span
-                      className="mt-0.5 block text-[12px] transition-colors duration-200"
+                      className="mt-0.5 block text-[14px] transition-colors duration-200"
                       style={{ color: on ? "rgba(255,255,255,.62)" : "var(--muted)" }}
                     >
                       {issuer}
@@ -122,7 +145,7 @@ export function Certifications() {
                   </span>
                   <span
                     aria-hidden
-                    className="text-[15px] text-white transition-[opacity,transform] duration-300"
+                    className="text-[18px] text-white transition-[opacity,transform] duration-300"
                     style={{
                       opacity: on ? 1 : 0,
                       transform: on ? "none" : "translate(-4px, 4px)",

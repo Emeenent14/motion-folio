@@ -19,13 +19,13 @@ export function About() {
           <SectionLabel index="01" label="About" />
           <Heading sans="Hi, I'm" serif="Lohitha." />
           <Reveal delay={0.1}>
-            <p className="mt-7 max-w-[520px] text-[16.5px] leading-[1.65] text-text">
+            <p className="mt-7 max-w-[580px] text-[19px] leading-[1.6] text-text max-sm:text-[17px]">
               Motivated Full Stack Developer skilled in building scalable applications with React, Node.js, and
               modern backend technologies. Strong in API development, system design, and problem solving.
             </p>
           </Reveal>
           <Reveal delay={0.18}>
-            <p className="mt-4 max-w-[520px] text-[14px] text-muted">
+            <p className="mt-4 max-w-[560px] text-[16px] text-muted">
               I work across frontend, backend, AI, APIs, databases, and creative web development.
             </p>
           </Reveal>
@@ -57,15 +57,15 @@ export function About() {
               <Reveal
                 key={label}
                 delay={0.06 * i}
-                className="flex h-[52px] items-center justify-between gap-4 border-b border-hairline first:border-t"
+                className="flex h-[58px] items-center justify-between gap-4 border-b border-hairline first:border-t"
               >
-                <dt className="text-[13px] text-muted">{label}</dt>
-                <dd className="text-right text-[13px] font-medium text-ink">{value}</dd>
+                <dt className="text-[15px] text-muted">{label}</dt>
+                <dd className="text-right text-[15px] font-medium text-ink">{value}</dd>
               </Reveal>
             ))}
           </dl>
           <Reveal delay={0.35}>
-            <p className="serif-accent mt-6 text-right !text-[22px] leading-snug">
+            <p className="serif-accent mt-6 text-right !text-[26px] leading-snug">
               &ldquo;From the database to the last pixel.&rdquo;
             </p>
           </Reveal>

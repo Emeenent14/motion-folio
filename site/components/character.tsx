@@ -1,3 +1,6 @@
+"use client";
+
+import { motion, useTransform, type MotionValue } from "framer-motion";
 import { useId } from "react";
 
 const SKIN = "#b97c57";
@@ -20,14 +23,20 @@ export function Character({
   crop = "full",
   className,
   style,
+  gazeX,
+  gazeY,
 }: {
   animated?: boolean;
   paused?: boolean;
   crop?: "full" | "portrait";
   className?: string;
   style?: React.CSSProperties;
+  /** -1…1 pointer position; eyes and head follow it. */
+  gazeX?: MotionValue<number>;
+  gazeY?: MotionValue<number>;
 }) {
   const uid = useId().replace(/:/g, "");
+  const eyeClip = `eye-${uid}`;
   const shirtGrad = `shirt-${uid}`;
   const legGrad = `leg-${uid}`;
   const faceGrad = `face-${uid}`;
@@ -61,7 +70,9 @@ export function Character({
       </defs>
 
       {/* contact shadow */}
-      {crop === "full" && <ellipse cx="150" cy="742" rx="96" ry="11" fill="rgba(28,31,51,.14)" />}
+      {crop === "full" && (
+        <ellipse className={animated ? "char-shadow" : undefined} cx="150" cy="742" rx="96" ry="11" fill="rgba(28,31,51,.14)" />
+      )}
 
       <g className="char-body">
         {/* hair, back layer */}
@@ -104,7 +115,8 @@ export function Character({
         {/* folds */}
         <path d="M112 300c6 30 4 70 0 100M190 300c-6 30-4 70 0 100" stroke={SHIRT_SHADE} strokeWidth="2" fill="none" strokeLinecap="round" />
 
-        {/* head */}
+        {/* head: the CSS talk loop runs inside, the gaze turn wraps it */}
+        <Gaze gazeX={gazeX} gazeY={gazeY} kind="head">
         <g className="char-head">
           <ellipse cx="110" cy="124" rx="7" ry="11" fill={SKIN_DARK} />
           <ellipse cx="190" cy="124" rx="7" ry="11" fill={SKIN_DARK} />
@@ -117,10 +129,17 @@ export function Character({
           {/* eyes */}
           {[133, 167].map((cx) => (
             <g key={cx}>
+              <clipPath id={`${eyeClip}-${cx}`}>
+                <ellipse cx={cx} cy="122" rx="9" ry="10" />
+              </clipPath>
               <ellipse cx={cx} cy="122" rx="9" ry="10" fill="#fff" />
-              <circle cx={cx + 1} cy="124" r="6.6" fill="#3a2216" />
-              <circle cx={cx + 1} cy="124" r="3.2" fill="#0d0a08" />
-              <circle cx={cx + 3} cy="120.5" r="1.9" fill="#fff" />
+              <g clipPath={`url(#${eyeClip}-${cx})`}>
+                <Gaze gazeX={gazeX} gazeY={gazeY} kind="pupil">
+                  <circle cx={cx + 1} cy="124" r="6.6" fill="#3a2216" />
+                  <circle cx={cx + 1} cy="124" r="3.2" fill="#0d0a08" />
+                  <circle cx={cx + 3} cy="120.5" r="1.9" fill="#fff" />
+                </Gaze>
+              </g>
               <path
                 d={`M${cx - 11} 117c4-7 16-8 22-2`}
                 stroke={HAIR}
@@ -153,6 +172,7 @@ export function Character({
           />
           <path d="M108 104c-8 36-6 66 4 92l-8 4c-12-30-12-70-4-96Z" fill={HAIR} />
         </g>
+        </Gaze>
 
         {/* arm, viewer left */}
         <g className="char-arm-l">
@@ -182,5 +202,48 @@ export function Character({
         <path d="M196 214c2 40 4 92 0 138" stroke="#2a2930" strokeWidth="1.4" fill="none" strokeLinecap="round" />
       </g>
     </svg>
+  );
+}
+
+/**
+ * Follows the pointer. Without gaze values it renders a plain <g>, so the
+ * static ID-card portrait carries no motion at all.
+ */
+function Gaze({
+  gazeX,
+  gazeY,
+  kind,
+  children,
+}: {
+  gazeX?: MotionValue<number>;
+  gazeY?: MotionValue<number>;
+  kind: "head" | "pupil";
+  children: React.ReactNode;
+}) {
+  if (!gazeX || !gazeY) return <g>{children}</g>;
+  return (
+    <GazeMotion gazeX={gazeX} gazeY={gazeY} kind={kind}>
+      {children}
+    </GazeMotion>
+  );
+}
+
+function GazeMotion({
+  gazeX,
+  gazeY,
+  kind,
+  children,
+}: {
+  gazeX: MotionValue<number>;
+  gazeY: MotionValue<number>;
+  kind: "head" | "pupil";
+  children: React.ReactNode;
+}) {
+  const head = kind === "head";
+  const x = useTransform(gazeX, (v) => v * (head ? 2.5 : 2.4));
+  const y = useTransform(gazeY, (v) => v * (head ? 1.5 : 2));
+  const rotate = useTransform(gazeX, (v) => (head ? v * 4 : 0));
+  return (
+    <motion.g style={{ x, y, rotate, transformBox: "fill-box", transformOrigin: "50% 90%" }}>{children}</motion.g>
   );
 }

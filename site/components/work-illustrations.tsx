@@ -4,6 +4,12 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { EASE_OUT_EXPO } from "./ui";
 
+/** Floating callouts sit "above" the card: they drift against the pointer (PanelArt sets --px/--py). */
+const nearLayer = (depth: number): React.CSSProperties => ({
+  translate: `calc(var(--px, 0) * ${-depth}px) calc(var(--py, 0) * ${-depth}px)`,
+  transition: "translate 300ms ease-out",
+});
+
 function Caption() {
   return (
     <span className="absolute bottom-3 right-4 font-mono text-[8px] uppercase tracking-[0.2em] text-muted">
@@ -39,30 +45,33 @@ export function PolicyGuardIllustration() {
             />
           ))}
         </div>
-        {/* scan line */}
-        <div className="scan-line absolute inset-x-0 h-[2px]" style={{ background: "var(--ink)", boxShadow: "0 0 12px 2px rgba(28,31,51,.25)" }} />
+        {/* scan line: the track is the card's height, so translateY(%) sweeps top to bottom */}
+        <div aria-hidden className="scan-track pointer-events-none absolute inset-x-0 top-0 h-full">
+          <div className="h-[2px]" style={{ background: "var(--ink)", boxShadow: "0 0 12px 2px rgba(28,31,51,.25)" }} />
+        </div>
       </div>
 
       {/* callouts */}
-      <motion.div
-        className="absolute right-[6%] top-[16%] w-[44%] max-sm:top-[30%] max-w-[210px] rounded-[12px] bg-white px-3 py-2.5 shadow-[0_14px_30px_-14px_rgba(28,31,51,.35)]"
-        animate={{ y: [0, -5, 0] }}
-        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+      <div
+        className="bob absolute right-[6%] top-[16%] w-[44%] max-w-[220px] rounded-[12px] bg-white px-3 py-2.5 shadow-[0_14px_30px_-14px_rgba(28,31,51,.35)] max-sm:top-[30%]"
+        style={nearLayer(10)}
       >
         <p className="font-mono text-[8.5px] font-semibold tracking-[0.16em] text-ink">HIGH</p>
-        <p className="mt-0.5 text-[11px] leading-snug text-text">Data shared with third parties</p>
-      </motion.div>
-      <motion.div
-        className="absolute right-[12%] top-[42%] w-[42%] max-sm:top-[55%] max-w-[200px] rounded-[12px] bg-white px-3 py-2.5 shadow-[0_14px_30px_-14px_rgba(28,31,51,.35)]"
-        animate={{ y: [0, 5, 0] }}
-        transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
+        <p className="mt-0.5 text-[12px] leading-snug text-text">Data shared with third parties</p>
+      </div>
+      <div
+        className="bob absolute right-[12%] top-[42%] w-[42%] max-w-[210px] rounded-[12px] bg-white px-3 py-2.5 shadow-[0_14px_30px_-14px_rgba(28,31,51,.35)] max-sm:top-[55%]"
+        style={{ ...nearLayer(7), ["--bob" as string]: "5px", animationDuration: "3.6s", animationDelay: "-1.2s" }}
       >
         <p className="font-mono text-[8.5px] font-semibold tracking-[0.16em] text-muted">MEDIUM</p>
-        <p className="mt-0.5 text-[11px] leading-snug text-text">Retention period unclear</p>
-      </motion.div>
+        <p className="mt-0.5 text-[12px] leading-snug text-text">Retention period unclear</p>
+      </div>
 
       {/* gauge */}
-      <div className="absolute bottom-[12%] right-[10%] grid size-16 place-items-center rounded-full bg-ink shadow-[0_14px_30px_-12px_rgba(28,31,51,.55)]">
+      <div
+        className="absolute bottom-[12%] right-[10%] grid size-16 place-items-center rounded-full bg-ink shadow-[0_14px_30px_-12px_rgba(28,31,51,.55)]"
+        style={nearLayer(14)}
+      >
         <svg viewBox="0 0 64 64" className="absolute inset-0 -rotate-90" aria-hidden>
           <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.15)" strokeWidth="4" />
           <motion.circle
@@ -100,11 +109,11 @@ function seeded(i: number) {
 }
 const INITIAL_CELLS = Array.from({ length: COLS * ROWS }, (_, i) => Math.floor(seeded(i + 1) * SHADES.length));
 
-export function HeatmapIllustration() {
+export function HeatmapIllustration({ live }: { live: boolean }) {
   const [cells, setCells] = useState(INITIAL_CELLS);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!live || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setInterval(() => {
       setCells((prev) => {
         const next = prev.slice();
@@ -116,7 +125,7 @@ export function HeatmapIllustration() {
       });
     }, 1400);
     return () => window.clearInterval(id);
-  }, []);
+  }, [live]);
 
   return (
     <div className="relative size-full">
@@ -146,10 +155,9 @@ export function HeatmapIllustration() {
         </div>
       </div>
 
-      <motion.div
-        className="absolute bottom-[8%] right-[4%] w-[132px] rounded-[12px] bg-white px-3 py-2.5 shadow-[0_14px_30px_-14px_rgba(28,31,51,.4)]"
-        animate={{ y: [0, -4, 0] }}
-        transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+      <div
+        className="bob absolute bottom-[8%] right-[4%] w-[140px] rounded-[12px] bg-white px-3 py-2.5 shadow-[0_14px_30px_-14px_rgba(28,31,51,.4)]"
+        style={{ ...nearLayer(10), ["--bob" as string]: "-4px", animationDuration: "3.4s" }}
       >
         <p className="font-mono text-[8px] font-semibold tracking-[0.16em] text-ink">RANDOM FOREST</p>
         {[
@@ -162,7 +170,7 @@ export function HeatmapIllustration() {
             <span className="h-[3px] rounded-full" style={{ width: w as number, background: color as string }} />
           </div>
         ))}
-      </motion.div>
+      </div>
       <Caption />
     </div>
   );
@@ -187,7 +195,7 @@ export function StarClosetIllustration() {
         M
       </span>
 
-      <div className="absolute left-[7%] top-[9%] w-[52%] space-y-3">
+      <div className="absolute left-[7%] top-[9%] w-[52%] space-y-3" style={nearLayer(5)}>
         <p className="font-mono text-[8.5px] tracking-[0.18em] text-muted">AI STYLIST</p>
         <motion.div
           className="ml-auto w-fit max-w-full rounded-[14px] rounded-br-[4px] bg-ink px-3.5 py-2 text-[12px] text-white"
@@ -216,7 +224,7 @@ export function StarClosetIllustration() {
       </div>
 
       {/* outfit pieces */}
-      <div className="absolute right-[6%] top-[9%] flex h-[76%] w-[28%] flex-col items-center justify-between gap-2">
+      <div className="absolute right-[6%] top-[9%] flex h-[76%] w-[28%] flex-col items-center justify-between gap-2" style={nearLayer(10)}>
         <motion.div {...pop(0)} className="w-[72%] rounded-[12px] bg-white/80 p-2 shadow-[0_10px_24px_-14px_rgba(28,31,51,.4)]">
           <svg viewBox="0 0 60 50" aria-label="Cream shirt" role="img" className="w-full">
             <path d="M22 4h16l14 8-5 10-6-3v27H19V19l-6 3-5-10Z" fill="#f2ead8" stroke="#d8ccb2" strokeWidth="1.2" strokeLinejoin="round" />
