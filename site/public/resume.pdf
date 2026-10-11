@@ -1,0 +1,87 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 3889 >>
+stream
+BT /F2 22 Tf 56 790 Td (Lohitha Damisetti) Tj ET
+BT /F1 11 Tf 56 770 Td (Full Stack Developer  \267  Surampalem, India) Tj ET
+BT /F1 9.5 Tf 56 756 Td (github.com/lohithadamisetti123) Tj ET
+BT /F2 9.5 Tf 56 732 Td (SUMMARY) Tj ET
+0.85 G 0.6 w 56 730 m 539 730 l S 0 G
+BT /F1 10 Tf 56 716 Td (Motivated Full Stack Developer skilled in building scalable applications with React, Node.js, and modern) Tj ET
+BT /F1 10 Tf 56 701.5 Td (backend technologies. Strong in API development, system design, and problem solving.) Tj ET
+BT /F2 9.5 Tf 56 679.5 Td (EDUCATION) Tj ET
+0.85 G 0.6 w 56 677.5 m 539 677.5 l S 0 G
+BT /F2 10 Tf 56 663.5 Td (B.Tech in Data Science  \227  Aditya College of Engineering and Technology, Surampalem) Tj ET
+BT /F1 10 Tf 56 649 Td (2023 \226 2027  \267  CGPA 9.07  \267  Department Topper) Tj ET
+BT /F2 10 Tf 56 633 Td (Intermediate \(MPC\)  \227  Sri Chaitanya Junior College, Kakinada) Tj ET
+BT /F1 10 Tf 56 618.5 Td (2021 \226 2023  \267  Score 90.60%) Tj ET
+BT /F2 9.5 Tf 56 596.5 Td (EXPERIENCE) Tj ET
+0.85 G 0.6 w 56 594.5 m 539 594.5 l S 0 G
+BT /F2 10 Tf 56 580.5 Td (Full Stack Development Intern  \227  Technical Hub Pvt Ltd) Tj ET
+BT /F1 10 Tf 56 566 Td (May \226 June 2026) Tj ET
+BT /F1 10 Tf 56 551.5 Td (\267  Trained in Full Stack Development with React Native.) Tj ET
+BT /F1 10 Tf 56 537 Td (\267  Developed web and mobile applications.) Tj ET
+BT /F2 9.5 Tf 56 515 Td (PROJECTS) Tj ET
+0.85 G 0.6 w 56 513 m 539 513 l S 0 G
+BT /F2 10 Tf 56 499 Td (PolicyGuard AI) Tj ET
+BT /F1 10 Tf 56 484.5 Td (AI-powered platform for analyzing privacy policies and legal contracts across web, desktop and mobile.) Tj ET
+BT /F1 9 Tf 56 470 Td (React.js, React Native, Electron.js, Node.js, Express.js, MongoDB Atlas, OpenAI API) Tj ET
+BT /F2 10 Tf 56 454 Td (Software Release Risk Heatmap) Tj ET
+BT /F1 10 Tf 56 439.5 Td (Full-stack ML platform using Random Forest to classify software releases by risk level and visualize risk) Tj ET
+BT /F1 10 Tf 56 425 Td (across teams and modules.) Tj ET
+BT /F1 9 Tf 56 410.5 Td (React.js, TypeScript, Tailwind CSS, Node.js, Express.js, Python, FastAPI, scikit-learn) Tj ET
+BT /F2 10 Tf 56 394.5 Td (StarCloset  \227  Myntra Bharat AI) Tj ET
+BT /F1 10 Tf 56 380 Td (AI-powered fashion platform generating personalized head-to-toe outfits from preferences, occasions and) Tj ET
+BT /F1 10 Tf 56 365.5 Td (budgets using conversational AI, stylist personas and a recommendation engine.) Tj ET
+BT /F1 9 Tf 56 351 Td (React.js, TypeScript, Tailwind CSS, Framer Motion, Go, Gin, PostgreSQL, Redis) Tj ET
+BT /F2 9.5 Tf 56 329 Td (SKILLS) Tj ET
+0.85 G 0.6 w 56 327 m 539 327 l S 0 G
+BT /F1 10 Tf 56 313 Td (Languages: C++, Java, Python, JavaScript, SQL) Tj ET
+BT /F1 10 Tf 56 298.5 Td (Frontend: React.js, React Native, HTML, CSS, Tailwind CSS) Tj ET
+BT /F1 10 Tf 56 284 Td (Backend: Node.js, Express.js, REST APIs, Spring Boot) Tj ET
+BT /F1 10 Tf 56 269.5 Td (Databases: MongoDB, PostgreSQL, MySQL, MongoDB Atlas) Tj ET
+BT /F1 10 Tf 56 255 Td (Tools: Docker, Git, Redis, JWT, Postman, Electron) Tj ET
+BT /F1 10 Tf 56 240.5 Td (Core: Data Structures, Algorithms, OOP, System Design, API Design, AI, Machine Learning, Data Science) Tj ET
+BT /F2 9.5 Tf 56 218.5 Td (ACHIEVEMENTS & CERTIFICATIONS) Tj ET
+0.85 G 0.6 w 56 216.5 m 539 216.5 l S 0 G
+BT /F1 10 Tf 56 202.5 Td (1,230+ problems solved: LeetCode 450+, CodeChef 500+, GeeksforGeeks 280+  \267  HackerRank 20+ stars) Tj ET
+BT /F1 10 Tf 56 188 Td (Myntra WeForShe HackerRamp 2026: Top 100 team finish \(StarCloset\)) Tj ET
+BT /F1 10 Tf 56 173.5 Td (MongoDB Certified Associate Developer  \267  GitHub Foundations  \267  CLA: C/C++  \267  HTML & CSS \(Certiport\)) Tj ET
+BT /F1 10 Tf 56 159 Td (Python & Intro to Data Science, JavaScript Essentials 1 & 2 \(Cisco\)  \267  Oracle Java Foundations) Tj ET
+BT /F1 10 Tf 56 144.5 Td (Google Cloud Career Launchpad \227 Data Analytics Track) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Title (Lohitha Damisetti - Resume) /Author (Lohitha Damisetti) >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000000354 00000 n 
+0000000456 00000 n 
+0000004397 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 7 0 R >>
+startxref
+4482
+%%EOF
