@@ -1,0 +1,209 @@
+{
+  "$schema": "./portfolio.schema.json",
+  "meta": {
+    "title": "Lohitha Damisetti — Full Stack Developer",
+    "description": "Portfolio of Lohitha Damisetti, a full stack developer working across React, Node.js, AI and modern backends.",
+    "year": "2026"
+  },
+  "profile": {
+    "name": "Lohitha Damisetti",
+    "firstName": "Lohitha",
+    "initials": "LD",
+    "role": "Full Stack Developer",
+    "roleLines": ["Full Stack", "Developer"],
+    "tagline": "Creative developer · AI & web technology",
+    "motto": "From the database to the last pixel."
+  },
+  "links": {
+    "email": "hello@yourdomain.com",
+    "github": "https://github.com/lohithadamisetti123",
+    "linkedin": "https://www.linkedin.com/",
+    "resume": "/resume.pdf",
+    "resumeFileName": "Lohitha-Damisetti-Resume.pdf"
+  },
+  "media": {
+    "heroVideo": null,
+    "heroPoster": null,
+    "idPhoto": null
+  },
+  "about": {
+    "heading": { "sans": "Hi, I'm", "serif": "Lohitha." },
+    "lead": "Motivated Full Stack Developer skilled in building scalable applications with React, Node.js, and modern backend technologies. Strong in API development, system design, and problem solving.",
+    "secondary": "I work across frontend, backend, AI, APIs, databases, and creative web development.",
+    "facts": [
+      { "label": "Based in", "value": "Surampalem, India" },
+      { "label": "Studying", "value": "B.Tech, Data Science" },
+      { "label": "Batch", "value": "2023 – 2027" },
+      { "label": "Interned at", "value": "Technical Hub · 2026" },
+      { "label": "Focus", "value": "Full stack · AI · Web" }
+    ]
+  },
+  "idCard": {
+    "strapText": "LOHITHA DAMISETTI · DEVELOPER",
+    "title": "DEVELOPER ID",
+    "fields": [
+      { "label": "ID NO.", "value": "LD-0001" },
+      { "label": "DEPT", "value": "Data Science" },
+      { "label": "VALID TILL", "value": "2027" }
+    ],
+    "backTitle": "What I am",
+    "backRows": [
+      { "title": "Full Stack Developer", "sub": "React · Node.js · modern backends" },
+      { "title": "Data Science undergrad", "sub": "B.Tech · CGPA 9.07" },
+      { "title": "Problem solver", "sub": "1,230+ problems solved" },
+      { "title": "AI & web builder", "sub": "PolicyGuard AI · StarCloset" },
+      { "title": "Department Topper", "sub": "Data Science" }
+    ]
+  },
+  "skills": {
+    "heading": { "sans": "The periodic table", "serif": "of my stack." },
+    "families": [
+      { "name": "Languages", "swatch": "#1c1f36" },
+      { "name": "Frontend", "swatch": "#5b5662" },
+      { "name": "Backend", "swatch": "#9a8f8a" },
+      { "name": "Databases", "swatch": "#c5b8b3" },
+      { "name": "Tools", "swatch": "#ddd6c8" },
+      { "name": "Core", "swatch": "#f7f5ef", "ring": true }
+    ],
+    "items": [
+      { "sym": "C++", "name": "C++", "family": "Languages", "icon": "cplusplus", "bg": "#1b1e37" },
+      { "sym": "Jv", "name": "Java", "family": "Languages", "icon": "java", "bg": "#1d2038" },
+      { "sym": "Py", "name": "Python", "family": "Languages", "icon": "python", "bg": "#1d2038" },
+      { "sym": "Js", "name": "JavaScript", "family": "Languages", "icon": "javascript", "bg": "#1d2038" },
+      { "sym": "Sq", "name": "SQL", "family": "Languages", "icon": "sql", "bg": "#1f2239" },
+      { "sym": "Re", "name": "React.js", "family": "Frontend", "icon": "react", "bg": "#26293f" },
+      { "sym": "Rn", "name": "React Native", "family": "Frontend", "icon": "reactnative", "bg": "#2a2d42" },
+      { "sym": "Ht", "name": "HTML", "family": "Frontend", "icon": "html5", "bg": "#2e3144" },
+      { "sym": "Cs", "name": "CSS", "family": "Frontend", "icon": "css", "bg": "#6a656c" },
+      { "sym": "Tw", "name": "Tailwind CSS", "family": "Frontend", "icon": "tailwind", "bg": "#6b666d" },
+      { "sym": "No", "name": "Node.js", "family": "Backend", "icon": "node", "bg": "#9a8f8a" },
+      { "sym": "Ex", "name": "Express.js", "family": "Backend", "icon": "express", "bg": "#9d928c" },
+      { "sym": "Ra", "name": "REST APIs", "family": "Backend", "icon": "rest", "bg": "#a1958f" },
+      { "sym": "Sb", "name": "Spring Boot", "family": "Backend", "icon": "springboot", "bg": "#a49891" },
+      { "sym": "Mg", "name": "MongoDB", "family": "Databases", "icon": "mongodb", "bg": "#b3a79f" },
+      { "sym": "Pg", "name": "PostgreSQL", "family": "Databases", "icon": "postgresql", "bg": "#b8aca4" },
+      { "sym": "My", "name": "MySQL", "family": "Databases", "icon": "mysql", "bg": "#c5b8b3" },
+      { "sym": "Ma", "name": "MongoDB Atlas", "family": "Databases", "icon": "atlas", "bg": "#c7b9b8" },
+      { "sym": "Dk", "name": "Docker", "family": "Tools", "icon": "docker", "bg": "#d8d0c4" },
+      { "sym": "Gt", "name": "Git", "family": "Tools", "icon": "git", "bg": "#dad2c7" },
+      { "sym": "Rd", "name": "Redis", "family": "Tools", "icon": "redis", "bg": "#ddd5ca" },
+      { "sym": "Jw", "name": "JWT", "family": "Tools", "icon": "jwt", "bg": "#e0d9ce" },
+      { "sym": "Pm", "name": "Postman", "family": "Tools", "icon": "postman", "bg": "#e3dcd2" },
+      { "sym": "El", "name": "Electron", "family": "Tools", "icon": "electron", "bg": "#e5dfd5" },
+      { "sym": "Ds", "name": "Data Structures", "family": "Core" },
+      { "sym": "Al", "name": "Algorithms", "family": "Core" },
+      { "sym": "Op", "name": "OOP", "family": "Core" },
+      { "sym": "Sd", "name": "System Design", "family": "Core" },
+      { "sym": "Ad", "name": "API Design", "family": "Core" },
+      { "sym": "Ai", "name": "Artificial Intelligence", "family": "Core" },
+      { "sym": "Ml", "name": "Machine Learning", "family": "Core" },
+      { "sym": "Dt", "name": "Data Science", "family": "Core" }
+    ]
+  },
+  "projects": {
+    "heading": { "sans": "Things I've", "serif": "built." },
+    "intro": "Three products across AI, ML operations and fashion tech.",
+    "items": [
+      {
+        "eyebrow": "Legal intelligence · Web · Desktop · Mobile",
+        "title": "PolicyGuard AI",
+        "description": "AI-powered platform for analyzing privacy policies and legal contracts across web, desktop, and mobile applications.",
+        "bullets": ["Risk detection", "Privacy alerts", "AI risk scoring", "Cross-platform experience"],
+        "tech": ["React.js", "React Native", "Electron.js", "Node.js", "Express.js", "MongoDB Atlas", "OpenAI API", "Prompt Engineering"],
+        "moreTech": 5,
+        "link": { "href": "https://github.com/lohithadamisetti123/PolicyGuard-AI", "label": "View on GitHub" },
+        "illustration": "policyguard"
+      },
+      {
+        "eyebrow": "ML operations · Random Forest",
+        "title": "Software Release Risk Heatmap",
+        "description": "Full-stack ML platform using Random Forest to classify software releases by risk level and visualize risk across teams and modules.",
+        "bullets": ["Release risk classification", "Interactive heatmap dashboard", "Real-time risk monitoring", "Team × module view"],
+        "tech": ["React.js", "TypeScript", "Tailwind CSS", "Node.js", "Express.js", "Python", "FastAPI", "scikit-learn"],
+        "moreTech": 3,
+        "link": { "href": "https://github.com/lohithadamisetti123/Software-Release-Risk-Heatmap", "label": "View on GitHub" },
+        "illustration": "heatmap"
+      },
+      {
+        "eyebrow": "Myntra Bharat AI · Fashion intelligence",
+        "title": "StarCloset",
+        "titleAccent": "Myntra Bharat AI",
+        "description": "AI-powered fashion platform that uses user preferences, occasions, and budgets to generate personalized head-to-toe outfits using conversational AI, stylist personas, and a scalable recommendation engine.",
+        "bullets": ["Conversational AI stylist", "Stylist personas", "Occasion & budget aware", "Recommendation engine"],
+        "tech": ["React.js", "TypeScript", "Tailwind CSS", "Framer Motion", "Go", "Gin", "PostgreSQL", "Redis"],
+        "moreTech": 2,
+        "link": { "href": "https://github.com/lohithadamisetti123/weforshe-starcloset", "label": "View on GitHub" },
+        "illustration": "starcloset"
+      }
+    ]
+  },
+  "certifications": {
+    "heading": { "sans": "Always", "serif": "learning." },
+    "intro": "8 certifications across databases, cloud, languages and data science.",
+    "items": [
+      { "title": "MongoDB Certified Associate Developer", "issuer": "MongoDB" },
+      { "title": "GitHub Foundations", "issuer": "Microsoft" },
+      { "title": "CLA: Programming Essentials in C/C++", "issuer": "CLA · C/C++" },
+      { "title": "HTML & CSS", "issuer": "Certiport · IT Pearson" },
+      { "title": "Python & Introduction to Data Science", "issuer": "Cisco Networking Academy" },
+      { "title": "Java Foundations", "issuer": "Oracle Certified Foundations Associate" },
+      { "title": "JavaScript Essentials 1 & 2", "issuer": "Cisco Networking Academy" },
+      { "title": "Google Cloud Career Launchpad — Data Analytics Track", "issuer": "Google Cloud" }
+    ]
+  },
+  "experience": {
+    "heading": { "sans": "Education &", "serif": "experience." },
+    "intro": "From Kakinada to Surampalem to building real apps — one path, scroll to follow it.",
+    "items": [
+      {
+        "year": "2021",
+        "tag": "EDUCATION",
+        "dates": "2021 — 2023",
+        "title": "Intermediate (MPC)",
+        "org": "Sri Chaitanya Junior College · Kakinada",
+        "stats": [{ "label": "Score", "value": "90.60%" }]
+      },
+      {
+        "year": "2023",
+        "tag": "EDUCATION",
+        "dates": "2023 — 2027",
+        "title": "B.Tech in Data Science",
+        "org": "Aditya College of Engineering and Technology · Surampalem",
+        "stats": [{ "label": "CGPA", "value": "9.07" }],
+        "badge": "Department Topper"
+      },
+      {
+        "year": "2026",
+        "tag": "EXPERIENCE",
+        "highlight": true,
+        "dates": "May — June 2026",
+        "title": "Full Stack Development Intern",
+        "org": "Technical Hub Pvt Ltd",
+        "bullets": ["Trained in Full Stack Development with React Native.", "Developed web and mobile applications."],
+        "tags": ["React Native", "Full Stack", "Web", "Mobile"]
+      }
+    ],
+    "next": {
+      "label": "What's next",
+      "title": "Your team?",
+      "text": "Open to full-stack roles and ambitious products.",
+      "cta": "Let's talk"
+    }
+  },
+  "achievements": {
+    "heading": { "sans": "Proud", "serif": "moments." },
+    "closing": "and counting",
+    "items": [
+      { "name": "LeetCode", "icon": "leetcode", "caption": "Problems solved", "description": "Data structures, algorithms and daily practice.", "value": 450, "suffix": "+", "count": true },
+      { "name": "CodeChef", "icon": "codechef", "caption": "Problems solved", "description": "Competitive programming across contests and practice.", "value": 500, "suffix": "+", "count": true },
+      { "name": "GeeksforGeeks", "icon": "gfg", "caption": "Problems solved", "description": "Core CS concepts and interview-style problems.", "value": 280, "suffix": "+", "count": true },
+      { "name": "HackerRank", "icon": "hackerrank", "caption": "Stars earned", "description": "Stars earned across HackerRank skill certificates.", "value": 20, "suffix": "+", "count": true },
+      { "name": "Department Topper", "icon": "trophy", "caption": "Data Science Department", "description": "B.Tech in Data Science · CGPA 9.07", "prefix": "No.", "value": 1 },
+      { "name": "Myntra WeForShe HackerRamp 2026", "icon": "flag", "caption": "Team finish", "description": "Built StarCloset — Myntra Bharat AI", "prefix": "Top", "value": 100 }
+    ]
+  },
+  "contact": {
+    "line1": "Let's build",
+    "line2": "something together."
+  }
+}

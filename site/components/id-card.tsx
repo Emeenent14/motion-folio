@@ -14,29 +14,21 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { site } from "@/lib/site";
 import { Character } from "./character";
+import { useContent } from "./content";
 import { useFinePointer, useNearViewport, usePrefersReducedMotion } from "./providers";
 import { EASE_IN_OUT, EASE_OUT_EXPO } from "./ui";
 
-const STRAP_TEXT = "LOHITHA DAMISETTI · DEVELOPER · ".repeat(6);
 
 // deterministic barcode widths
 const BARS = [2, 1, 1, 3, 1, 2, 1, 1, 2, 3, 1, 1, 2, 1, 3, 1, 2, 2, 1, 1, 3, 1, 1, 2, 1, 2, 3, 1, 1, 2, 1, 1];
-
-const BACK_ROWS = [
-  { title: "Full Stack Developer", sub: "React · Node.js · modern backends" },
-  { title: "Data Science undergrad", sub: "B.Tech · CGPA 9.07" },
-  { title: "Problem solver", sub: "1,230+ problems solved" },
-  { title: "AI & web builder", sub: "PolicyGuard AI · StarCloset" },
-  { title: "Department Topper", sub: "Data Science" },
-];
 
 /** Distance from the strap's top anchor to the middle of the card, used to place the cast shadow. */
 const ARM = 520;
 const MAX_SWING = 35;
 
 export function IdCard() {
+  const { idCard } = useContent();
   const reduced = usePrefersReducedMotion();
   const fine = useFinePointer();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -174,7 +166,7 @@ export function IdCard() {
               className="absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap font-mono text-[6.5px] font-medium tracking-[0.18em] text-white/85"
               style={{ writingMode: "vertical-rl" }}
             >
-              {STRAP_TEXT}
+              {`${idCard.strapText} · `.repeat(6)}
             </span>
           </motion.div>
 
@@ -300,6 +292,7 @@ const faceStyle: React.CSSProperties = {
 };
 
 function CardFront({ glare }: { glare: React.ReactNode }) {
+  const { profile, media, idCard, meta } = useContent();
   return (
     <div
       className="absolute inset-0 flex flex-col overflow-hidden rounded-[22px] bg-[#fbfaf6]"
@@ -308,32 +301,28 @@ function CardFront({ glare }: { glare: React.ReactNode }) {
       <div className="relative flex h-[22%] items-center gap-3 bg-ink px-5 pt-3">
         <Slot />
         <span className="grid size-[26px] shrink-0 place-items-center rounded-full border border-white/40 text-[9px] font-bold text-white">
-          LD
+          {profile.initials}
         </span>
         <span className="leading-tight">
-          <span className="block text-[13px] font-bold tracking-[0.08em] text-white">DEVELOPER ID</span>
-          <span className="block text-[10px] text-white/60">Portfolio · 2026</span>
+          <span className="block text-[13px] font-bold tracking-[0.08em] text-white">{idCard.title}</span>
+          <span className="block text-[10px] text-white/60">Portfolio · {meta.year}</span>
         </span>
       </div>
 
       <div className="flex flex-1 flex-col items-center px-5 pt-4">
         <div className="h-[170px] w-[150px] overflow-hidden rounded-[18px] border-[3px] border-ink bg-[#eeeae0] max-sm:h-[150px] max-sm:w-[134px]">
-          {site.idPhoto ? (
+          {media.idPhoto ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={site.idPhoto} alt="Lohitha Damisetti" className="size-full object-cover" draggable={false} />
+            <img src={media.idPhoto} alt={profile.name} className="size-full object-cover" draggable={false} />
           ) : (
             <Character crop="portrait" animated={false} className="size-full" />
           )}
         </div>
-        <p className="mt-3 text-[15px] font-bold uppercase leading-tight tracking-[0.02em] text-ink">Lohitha Damisetti</p>
-        <p className="text-[10px] text-muted">Full Stack Developer</p>
+        <p className="mt-3 text-[15px] font-bold uppercase leading-tight tracking-[0.02em] text-ink">{profile.name}</p>
+        <p className="text-[10px] text-muted">{profile.role}</p>
 
         <dl className="mt-3 grid w-full grid-cols-3 gap-2 text-center">
-          {[
-            ["ID NO.", "LD-0001"],
-            ["DEPT", "Data Science"],
-            ["VALID TILL", "2027"],
-          ].map(([k, v]) => (
+          {idCard.fields.map(({ label: k, value: v }) => (
             <div key={k}>
               <dt className="font-mono text-[8px] tracking-[0.12em] text-muted">{k}</dt>
               <dd className="text-[12px] font-semibold leading-tight text-ink">{v}</dd>
@@ -363,15 +352,16 @@ function CardFront({ glare }: { glare: React.ReactNode }) {
 }
 
 function CardBack({ glare }: { glare: React.ReactNode }) {
+  const { profile, links, idCard } = useContent();
   return (
     <div
       className="absolute inset-0 flex flex-col overflow-hidden rounded-[22px] bg-[#f4f2ea] px-6 pb-5 pt-9"
       style={{ ...faceStyle, transform: "rotateY(180deg) translateZ(1.5px)" }}
     >
       <Slot />
-      <p className="text-[18px] font-bold leading-tight text-ink">What I am</p>
+      <p className="text-[18px] font-bold leading-tight text-ink">{idCard.backTitle}</p>
       <ul className="mt-3.5 space-y-2.5 max-sm:space-y-2">
-        {BACK_ROWS.map((r) => (
+        {idCard.backRows.map((r) => (
           <li key={r.title} className="flex items-start gap-3">
             <span className="mt-[1px] grid size-5 shrink-0 place-items-center rounded-full bg-ink text-[10px] text-white">
               ✓
@@ -383,10 +373,10 @@ function CardBack({ glare }: { glare: React.ReactNode }) {
           </li>
         ))}
       </ul>
-      <p className="serif-accent mt-auto !text-[26px] leading-none">Lohitha</p>
+      <p className="serif-accent mt-auto !text-[26px] leading-none">{profile.firstName}</p>
       <div className="mt-2 border-t border-hairline pt-2 font-mono text-[8px] uppercase leading-relaxed tracking-[0.14em] text-muted">
         <p>If found, say hello</p>
-        <p className="normal-case tracking-[0.06em]">{site.email}</p>
+        <p className="normal-case tracking-[0.06em]">{links.email}</p>
       </div>
       {glare}
     </div>

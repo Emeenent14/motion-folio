@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
+import { defaultContent } from "@/lib/content";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -21,9 +22,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Lohitha Damisetti — Full Stack Developer",
-  description:
-    "Portfolio of Lohitha Damisetti, a full stack developer working across React, Node.js, AI and modern backends.",
+  title: defaultContent.meta.title,
+  description: defaultContent.meta.description,
 };
 
 export const viewport: Viewport = {

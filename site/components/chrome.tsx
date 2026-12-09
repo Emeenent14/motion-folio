@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { navItems, sectionOrder, site, type SectionId } from "@/lib/site";
+import { navItems, sectionOrder, type SectionId } from "@/lib/site";
+import { useContent } from "./content";
 import { useSite } from "./providers";
 import { EASE_OUT_EXPO } from "./ui";
 
@@ -86,10 +87,11 @@ export function SiteChrome() {
 
 function Logo({ collapsed }: { collapsed: boolean }) {
   const { scrollTo } = useSite();
+  const { profile } = useContent();
   return (
     <a
       href="#hero"
-      aria-label={`${site.name}, back to top`}
+      aria-label={`${profile.name}, back to top`}
       onClick={(e) => {
         e.preventDefault();
         scrollTo(0);
@@ -105,7 +107,7 @@ function Logo({ collapsed }: { collapsed: boolean }) {
           boxShadow: collapsed ? "0 0 0 1px rgba(255,255,255,.22), 0 6px 18px -8px rgba(28,31,51,.5)" : "none",
         }}
       >
-        LD
+        {profile.initials}
       </span>
       <span
         className="hidden text-[15px] text-muted transition-[opacity,transform] duration-300 sm:inline"
@@ -115,7 +117,7 @@ function Logo({ collapsed }: { collapsed: boolean }) {
           transitionTimingFunction: "var(--ease-out-expo)",
         }}
       >
-        {site.name}
+        {profile.name}
       </span>
     </a>
   );

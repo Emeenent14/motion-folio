@@ -25,11 +25,9 @@ import {
   type SimpleIcon,
 } from "simple-icons";
 
-export type IconKey =
-  | "cplusplus" | "java" | "python" | "javascript" | "sql" | "react" | "reactnative" | "html5" | "css"
-  | "tailwind" | "node" | "express" | "rest" | "springboot" | "mongodb" | "postgresql" | "mysql" | "atlas"
-  | "docker" | "git" | "redis" | "jwt" | "postman" | "electron"
-  | "leetcode" | "codechef" | "gfg" | "hackerrank" | "trophy" | "flag";
+import type { IconKey } from "./icon-keys";
+
+export { ICON_KEYS, type IconKey } from "./icon-keys";
 
 const SIMPLE: Partial<Record<IconKey, { icon: SimpleIcon; color?: string }>> = {
   cplusplus: { icon: siCplusplus },

@@ -3,11 +3,41 @@
 import { AnimatePresence, motion, useTransform } from "framer-motion";
 import { useRef, useState } from "react";
 import { BrandIcon } from "@/lib/icons";
-import { ELEMENTS, FAMILIES, type Element, type Family } from "@/lib/skills";
+import type { Portfolio, SkillItem } from "@/lib/content";
+import { useContent } from "./content";
 import { useFinePointer, useMediaQuery, usePrefersReducedMotion, useScrollProgress } from "./providers";
 import { Heading, Reveal, REVEAL_VIEWPORT, revealTransition, SectionLabel } from "./ui";
 
+type Family = string;
+
+/** A skill tile: its position, resolved colour, and whether it needs light text. */
+type Element = Omit<SkillItem, "bg"> & { n: number; bg: string | null; dark: boolean };
+
+const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const countWord = (n: number) => WORDS[n] ?? String(n);
+
+/** Relative luminance (0 black … 1 white) of a #rrggbb colour. */
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function toElements({ items, families }: Portfolio["skills"]): Element[] {
+  return items.map((item, i) => {
+    const family = families.find((f) => f.name === item.family);
+    // ring families (very light swatches) get outlined, unfilled tiles
+    const bg = item.bg ?? (family?.ring ? null : (family?.swatch ?? null));
+    return { ...item, n: i + 1, bg, dark: bg !== null && luminance(bg) < 0.2 };
+  });
+}
+
 export function Skills() {
+  const { skills } = useContent();
+  const FAMILIES = skills.families;
+  const ELEMENTS = toElements(skills);
   const reduced = usePrefersReducedMotion();
   const fine = useFinePointer();
   const isDesktop = useMediaQuery("(min-width: 1024px)", true);
@@ -25,7 +55,8 @@ export function Skills() {
   const row1 = useTransform(scrollYProgress, [0, 1], [drift ? 14 : 0, drift ? -14 : 0]);
   const row2 = useTransform(scrollYProgress, [0, 1], [drift ? 22 : 0, drift ? -22 : 0]);
   const row3 = useTransform(scrollYProgress, [0, 1], [drift ? 30 : 0, drift ? -30 : 0]);
-  const rowY = [row0, row1, row2, row3];
+  const row4 = useTransform(scrollYProgress, [0, 1], [drift ? 38 : 0, drift ? -38 : 0]);
+  const rowY = [row0, row1, row2, row3, row4];
 
   // tiles fade and rise in; no blur (32 blurred layers at once was the page's worst frame cost)
   const tileVariants = {
@@ -45,10 +76,10 @@ export function Skills() {
     <section id="skills" className="section-glow relative py-28">
       <div className="container-x">
         <SectionLabel index="02" label="Skills" />
-        <Heading sans="The periodic table" serif="of my stack." />
+        <Heading sans={skills.heading.sans} serif={skills.heading.serif} />
         <Reveal delay={0.1}>
           <p className="mt-5 max-w-[420px] text-[16px] leading-relaxed text-muted">
-            32 elements in six families. {fine ? "Hover" : "Tap"} a tile to see its logo, or pick a family to light it up.
+            {`${ELEMENTS.length} elements in ${countWord(FAMILIES.length)} ${FAMILIES.length === 1 ? "family" : "families"}.`} {fine ? "Hover" : "Tap"} a tile to see its logo, or pick a family to light it up.
           </p>
         </Reveal>
 
@@ -115,7 +146,7 @@ export function Skills() {
               const neighbour = !dimmed && isNeighbour(i);
               return (
                 <motion.li key={el.n} variants={tileVariants}>
-                  <motion.div style={{ y: isDesktop ? rowY[Math.floor(i / 8)] : 0 }}>
+                  <motion.div style={{ y: isDesktop ? rowY[Math.min(rowY.length - 1, Math.floor(i / 8))] : 0 }}>
                     <div
                       className="transition-[opacity,transform] duration-[350ms]"
                       style={{

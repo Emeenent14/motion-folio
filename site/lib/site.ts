@@ -1,28 +1,4 @@
-/**
- * Single place for personal links and media paths.
- * Swap these for the real values before deploying.
- */
-export const site = {
-  name: "Lohitha Damisetti",
-  firstName: "Lohitha",
-  role: "Full Stack Developer",
-  /** Shown on the back of the ID card and in Contact. Exact address was not legible in the source recording. */
-  email: "hello@yourdomain.com",
-  github: "https://github.com/lohithadamisetti123",
-  /** Not shown in the recording: replace with the real profile URL. */
-  linkedin: "https://www.linkedin.com/",
-  resume: "/resume.pdf",
-  /**
-   * Hero character video (white background, composited with multiply).
-   * Drop the file in /public and set the path, e.g. "/hero.mp4".
-   * While null, an animated illustrated character is rendered instead.
-   */
-  heroVideo: null as string | null,
-  heroPoster: null as string | null,
-  /** Head-and-shoulders crop used on the ID card. While null, the illustrated portrait is used. */
-  idPhoto: null as string | null,
-};
-
+/** Section ids and navigation. Personal content lives in content/portfolio.json. */
 export const navItems = [
   { id: "about", label: "About" },
   { id: "skills", label: "Skills" },

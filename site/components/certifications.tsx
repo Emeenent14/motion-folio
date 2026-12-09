@@ -2,21 +2,13 @@
 
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from "framer-motion";
 import { useRef, useState } from "react";
+import { useContent } from "./content";
 import { usePrefersReducedMotion, useScrollProgress } from "./providers";
 import { Heading, Reveal, REVEAL_VIEWPORT, revealTransition, SectionLabel } from "./ui";
 
-const CERTS = [
-  ["MongoDB Certified Associate Developer", "MongoDB"],
-  ["GitHub Foundations", "Microsoft"],
-  ["CLA: Programming Essentials in C/C++", "CLA · C/C++"],
-  ["HTML & CSS", "Certiport · IT Pearson"],
-  ["Python & Introduction to Data Science", "Cisco Networking Academy"],
-  ["Java Foundations", "Oracle Certified Foundations Associate"],
-  ["JavaScript Essentials 1 & 2", "Cisco Networking Academy"],
-  ["Google Cloud Career Launchpad — Data Analytics Track", "Google Cloud"],
-] as const;
-
 export function Certifications() {
+  const { certifications } = useContent();
+  const CERTS = certifications.items;
   const reduced = usePrefersReducedMotion();
   const listRef = useRef<HTMLOListElement>(null);
   const [active, setActive] = useState<number | null>(null);
@@ -71,12 +63,12 @@ export function Certifications() {
       <div className="container-x grid gap-12 lg:grid-cols-[40%_52%] lg:justify-between lg:gap-0">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionLabel index="04" label="Certifications" />
-          <Heading sans="Always" serif="learning." stacked />
-          <Reveal delay={0.15}>
-            <p className="mt-5 max-w-[340px] text-[16px] leading-relaxed text-muted">
-              8 certifications across databases, cloud, languages and data science.
-            </p>
-          </Reveal>
+          <Heading sans={certifications.heading.sans} serif={certifications.heading.serif} stacked />
+          {certifications.intro && (
+            <Reveal delay={0.15}>
+              <p className="mt-5 max-w-[340px] text-[16px] leading-relaxed text-muted">{certifications.intro}</p>
+            </Reveal>
+          )}
           <Reveal delay={0.22} className="mt-8 hidden max-w-[260px] lg:block">
             <p className="font-mono text-[13px] tracking-[0.12em] text-ink" aria-hidden>
               <span className="inline-block w-[2ch] tabular-nums">{String(reading).padStart(2, "0")}</span>
@@ -102,7 +94,7 @@ export function Certifications() {
             viewport={REVEAL_VIEWPORT}
             transition={{ staggerChildren: 0.06 }}
           >
-            {CERTS.map(([title, issuer], i) => {
+            {CERTS.map(({ title, issuer, href }, i) => {
               const on = active === i;
               return (
                 <motion.li
@@ -134,7 +126,14 @@ export function Certifications() {
                       className="block text-[20px] font-medium leading-snug transition-colors duration-200 max-sm:text-[18px]"
                       style={{ color: on ? "#fff" : "var(--ink)" }}
                     >
-                      {title}
+                      {href ? (
+                        // the link's hit area covers the whole row
+                        <a href={href} target="_blank" rel="noreferrer" className="after:absolute after:inset-0">
+                          {title}
+                        </a>
+                      ) : (
+                        title
+                      )}
                     </span>
                     <span
                       className="mt-0.5 block text-[14px] transition-colors duration-200"

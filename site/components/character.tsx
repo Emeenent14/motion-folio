@@ -47,7 +47,7 @@ export function Character({
       viewBox={viewBox}
       preserveAspectRatio={crop === "portrait" ? "xMidYMid slice" : "xMidYMax meet"}
       role="img"
-      aria-label="Illustration of Lohitha: long black hair, white shirt, charcoal trousers, smiling"
+      aria-label="Illustrated portrait: long black hair, white shirt, charcoal trousers, smiling"
       className={`char ${animated ? "char-anim" : ""} ${paused ? "char-paused" : ""} ${className ?? ""}`}
       style={style}
     >

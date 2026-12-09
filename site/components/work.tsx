@@ -1,23 +1,64 @@
 "use client";
 
 import { AnimatePresence, motion, useMotionValueEvent, useTransform, type Variants } from "framer-motion";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useFinePointer, useMediaQuery, useNearViewport, usePrefersReducedMotion, useScrollProgress } from "./providers";
 import { EASE_OUT_EXPO, Heading, litHandlers, Pill, Reveal, SectionLabel } from "./ui";
+import type { Project as ContentProject } from "@/lib/content";
+import { useContent } from "./content";
 import { HeatmapIllustration, PolicyGuardIllustration, StarClosetIllustration } from "./work-illustrations";
 
-type Project = {
+/** A project from content/portfolio.json, with what the panels need precomputed. */
+type Panel = ContentProject & {
   n: string;
-  eyebrow: string;
-  title: ReactNode;
-  plainTitle: string;
-  description: string;
-  bullets: [string, string, string, string];
-  chips: string[];
-  more: number;
-  href: string;
+  heading: ReactNode;
   Illustration: (props: { live: boolean }) => ReactNode;
 };
+
+const ILLUSTRATION: Record<NonNullable<ContentProject["illustration"]>, (props: { live: boolean }) => ReactNode> = {
+  policyguard: PolicyGuardIllustration,
+  heatmap: HeatmapIllustration,
+  starcloset: StarClosetIllustration,
+};
+
+function toPanel(p: ContentProject, i: number): Panel {
+  const art = p.illustration ? ILLUSTRATION[p.illustration] : null;
+  return {
+    ...p,
+    n: String(i + 1).padStart(2, "0"),
+    heading: p.titleAccent ? (
+      <>
+        {p.title} <span className="serif-accent">{p.titleAccent}</span>
+      </>
+    ) : (
+      p.title
+    ),
+    Illustration: art ?? (() => <FallbackArt project={p} />),
+  };
+}
+
+/** Used when a project has no built-in illustration: its screenshot, or a typographic card. */
+function FallbackArt({ project }: { project: ContentProject }) {
+  if (project.image) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={project.image} alt="" className="absolute inset-0 size-full object-cover" draggable={false} />;
+  }
+  return (
+    <div className="absolute inset-0 flex flex-col justify-between p-7">
+      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">{project.eyebrow}</p>
+      <p className="serif-accent !text-[clamp(34px,3.4vw,54px)] leading-[1.02]" style={{ translate: "calc(var(--px, 0) * 6px) calc(var(--py, 0) * 6px)" }}>
+        {project.title}
+      </p>
+      <ul className="flex flex-wrap gap-1.5">
+        {project.tech.slice(0, 4).map((t) => (
+          <li key={t} className="rounded-full bg-white/70 px-2.5 py-1 font-mono text-[10px] tracking-[0.08em] text-ink">
+            {t}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 const TECH_DOT: Record<string, string> = {
   "React.js": "#61DAFB",
@@ -40,58 +81,16 @@ const TECH_DOT: Record<string, string> = {
   Redis: "#FF4438",
 };
 
-const PROJECTS: Project[] = [
-  {
-    n: "01",
-    eyebrow: "Legal intelligence · Web · Desktop · Mobile",
-    title: "PolicyGuard AI",
-    plainTitle: "PolicyGuard AI",
-    description:
-      "AI-powered platform for analyzing privacy policies and legal contracts across web, desktop, and mobile applications.",
-    bullets: ["Risk detection", "Privacy alerts", "AI risk scoring", "Cross-platform experience"],
-    chips: ["React.js", "React Native", "Electron.js", "Node.js", "Express.js", "MongoDB Atlas", "OpenAI API", "Prompt Engineering"],
-    more: 5,
-    href: "https://github.com/lohithadamisetti123/PolicyGuard-AI",
-    Illustration: PolicyGuardIllustration,
-  },
-  {
-    n: "02",
-    eyebrow: "ML operations · Random Forest",
-    title: "Software Release Risk Heatmap",
-    plainTitle: "Software Release Risk Heatmap",
-    description:
-      "Full-stack ML platform using Random Forest to classify software releases by risk level and visualize risk across teams and modules.",
-    bullets: ["Release risk classification", "Interactive heatmap dashboard", "Real-time risk monitoring", "Team × module view"],
-    chips: ["React.js", "TypeScript", "Tailwind CSS", "Node.js", "Express.js", "Python", "FastAPI", "scikit-learn"],
-    more: 3,
-    href: "https://github.com/lohithadamisetti123/Software-Release-Risk-Heatmap",
-    Illustration: HeatmapIllustration,
-  },
-  {
-    n: "03",
-    eyebrow: "Myntra Bharat AI · Fashion intelligence",
-    title: (
-      <>
-        StarCloset <span className="serif-accent">Myntra Bharat AI</span>
-      </>
-    ),
-    plainTitle: "StarCloset",
-    description:
-      "AI-powered fashion platform that uses user preferences, occasions, and budgets to generate personalized head-to-toe outfits using conversational AI, stylist personas, and a scalable recommendation engine.",
-    bullets: ["Conversational AI stylist", "Stylist personas", "Occasion & budget aware", "Recommendation engine"],
-    chips: ["React.js", "TypeScript", "Tailwind CSS", "Framer Motion", "Go", "Gin", "PostgreSQL", "Redis"],
-    more: 2,
-    href: "https://github.com/lohithadamisetti123/weforshe-starcloset",
-    Illustration: StarClosetIllustration,
-  },
-];
-
 const PILL_W = 76;
 /** must match the .work-pin media query in globals.css */
 const PIN_QUERY = "(min-width: 1024px) and (min-height: 820px) and (prefers-reduced-motion: no-preference)";
 const GAP = 12;
 
 export function Work() {
+  const { projects } = useContent();
+  const panels = projects.items.map(toPanel);
+  const techColors = { ...TECH_DOT, ...projects.techColors };
+  const count = panels.length;
   const isDesktop = useMediaQuery("(min-width: 1024px)", true);
   // Pinning is decided in CSS (.work-pin) so server and client markup always match;
   // this mirror only drives which panel the scroll opens.
@@ -101,13 +100,13 @@ export function Work() {
   const sectionRef = useRef<HTMLElement>(null);
   const near = useNearViewport(sectionRef);
 
-  // Desktop: the section pins and scrolling walks the panels 01 → 02 → 03.
+  // Desktop: the section pins and scrolling walks the panels 01 → 02 → 03 …
   // Hovering still opens any panel; scroll only takes over again when it crosses a step.
   const scrollYProgress = useScrollProgress(sectionRef, [0, 0], [1, 1]);
   const step = useRef(0);
   useMotionValueEvent(scrollYProgress, "change", (p) => {
     if (!pin) return;
-    const i = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
+    const i = Math.min(count - 1, Math.floor(p * count));
     if (i !== step.current) {
       step.current = i;
       setOpen(i);
@@ -119,11 +118,11 @@ export function Work() {
     <div className="flex flex-wrap items-end justify-between gap-6">
       <div>
         <SectionLabel index="03" label="Selected Work" />
-        <Heading sans="Things I've" serif="built." />
+        <Heading sans={projects.heading.sans} serif={projects.heading.serif} />
       </div>
       <Reveal delay={0.15} className="sm:text-right">
         <p className="max-w-[320px] text-[15px] leading-relaxed text-muted">
-          Three products across AI, ML operations and fashion tech.{" "}
+          {projects.intro && `${projects.intro} `}
           {isDesktop ? (pin ? "Scroll or hover to open a panel." : "Hover a panel to open it.") : `${fine ? "Click" : "Tap"} a panel to open it.`}
         </p>
         <div aria-hidden className="work-pin-only ml-auto mt-3 h-px w-[120px] bg-ink/10">
@@ -138,15 +137,17 @@ export function Work() {
       id="work"
       ref={sectionRef}
       className={`work-pin section-glow section-glow--strong relative ${near ? "" : "anim-paused"}`}
+      // the pinned scroll length grows with the number of panels (see .work-pin in globals.css)
+      style={{ "--work-steps": count } as CSSProperties}
     >
       <div className="work-pin-stage">
         <div className="container-x">
           {header}
           <Reveal delay={0.1} className="mt-12">
             {isDesktop ? (
-              <HorizontalAccordion open={open} setOpen={setOpen} live={near} />
+              <HorizontalAccordion panels={panels} colors={techColors} open={open} setOpen={setOpen} live={near} />
             ) : (
-              <VerticalAccordion open={open} setOpen={setOpen} live={near} />
+              <VerticalAccordion panels={panels} colors={techColors} open={open} setOpen={setOpen} live={near} />
             )}
           </Reveal>
         </div>
@@ -180,7 +181,7 @@ const itemVariants: Variants = {
   },
 };
 
-function PanelText({ p }: { p: Project }) {
+function PanelText({ p, colors }: { p: Panel; colors: Record<string, string> }) {
   return (
     <div className="flex min-w-0 flex-col">
       <motion.p variants={itemVariants} className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
@@ -193,41 +194,47 @@ function PanelText({ p }: { p: Project }) {
         className="mt-4 font-bold leading-[1.02] tracking-[-0.035em] text-ink"
         style={{ fontSize: "clamp(30px, 2.8vw, 42px)" }}
       >
-        {p.title}
+        {p.heading}
       </motion.h3>
       <motion.p variants={itemVariants} className="mt-3 max-w-[520px] text-[16px] leading-relaxed text-text">
         {p.description}
       </motion.p>
-      <motion.ul variants={itemVariants} className="mt-4 grid max-w-[500px] grid-cols-2 gap-x-6 gap-y-1.5 text-[14.5px] text-ink">
-        {p.bullets.map((b) => (
-          <li key={b} className="flex items-center gap-2">
-            <span aria-hidden className="size-1 shrink-0 rounded-full bg-ink" />
-            {b}
-          </li>
-        ))}
-      </motion.ul>
+      {p.bullets.length > 0 && (
+        <motion.ul variants={itemVariants} className="mt-4 grid max-w-[500px] grid-cols-2 gap-x-6 gap-y-1.5 text-[14.5px] text-ink">
+          {p.bullets.map((b) => (
+            <li key={b} className="flex items-center gap-2">
+              <span aria-hidden className="size-1 shrink-0 rounded-full bg-ink" />
+              {b}
+            </li>
+          ))}
+        </motion.ul>
+      )}
       <motion.ul variants={itemVariants} className="mt-5 flex max-w-[540px] flex-wrap gap-1.5" aria-label="Tech stack">
-        {p.chips.map((c) => (
+        {p.tech.map((c) => (
           <li key={c} className="flex h-7 items-center gap-1.5 rounded-full border border-hairline bg-white/50 px-3 text-[12.5px] text-ink">
-            <span aria-hidden className="size-1.5 rounded-full" style={{ background: TECH_DOT[c] ?? "var(--muted)" }} />
+            <span aria-hidden className="size-1.5 rounded-full" style={{ background: colors[c] ?? "var(--muted)" }} />
             {c}
           </li>
         ))}
-        <li className="flex h-7 items-center rounded-full bg-ink/[0.06] px-3 text-[12.5px] font-medium text-ink" aria-label={`and ${p.more} more`}>
-          +{p.more}
-        </li>
+        {p.moreTech ? (
+          <li className="flex h-7 items-center rounded-full bg-ink/[0.06] px-3 text-[12.5px] font-medium text-ink" aria-label={`and ${p.moreTech} more`}>
+            +{p.moreTech}
+          </li>
+        ) : null}
       </motion.ul>
-      <motion.div variants={itemVariants} className="mt-6">
-        <Pill href={p.href} external glyph="up-right">
-          View on GitHub
-        </Pill>
-      </motion.div>
+      {p.link && (
+        <motion.div variants={itemVariants} className="mt-6">
+          <Pill href={p.link.href} external glyph="up-right">
+            {p.link.label}
+          </Pill>
+        </motion.div>
+      )}
     </div>
   );
 }
 
 /** Illustration card: tilts toward the pointer; its floating callouts read --px/--py to drift as a nearer layer. */
-function PanelArt({ p, live }: { p: Project; live: boolean }) {
+function PanelArt({ p, live }: { p: Panel; live: boolean }) {
   const { Illustration } = p;
   return (
     <motion.div variants={itemVariants} className="h-full" style={{ perspective: 900 }}>
@@ -260,7 +267,15 @@ function PanelArt({ p, live }: { p: Project; live: boolean }) {
 
 /* ---------------- desktop: horizontal accordion ---------------- */
 
-function HorizontalAccordion({ open, setOpen, live }: { open: number; setOpen: (i: number) => void; live: boolean }) {
+type AccordionProps = {
+  panels: Panel[];
+  colors: Record<string, string>;
+  open: number;
+  setOpen: (i: number) => void;
+  live: boolean;
+};
+
+function HorizontalAccordion({ panels, colors, open, setOpen, live }: AccordionProps) {
   const rowRef = useRef<HTMLDivElement>(null);
   const [rowW, setRowW] = useState(1200);
   const variants = useContentVariants();
@@ -274,11 +289,12 @@ function HorizontalAccordion({ open, setOpen, live }: { open: number; setOpen: (
     return () => ro.disconnect();
   }, []);
 
-  const openW = Math.max(0, rowW - 2 * PILL_W - 2 * GAP);
+  const closed = panels.length - 1;
+  const openW = Math.max(0, rowW - closed * PILL_W - closed * GAP);
 
   return (
     <div ref={rowRef} className="work-row relative">
-      {PROJECTS.map((p, i) => {
+      {panels.map((p, i) => {
         const isOpen = open === i;
         // Panels are positioned with translateX and only their width animates (their
         // left edge never moves in layout), so opening one causes no layout shift.
@@ -314,7 +330,7 @@ function HorizontalAccordion({ open, setOpen, live }: { open: number; setOpen: (
                   animate="shown"
                   exit="exit"
                 >
-                  <PanelText p={p} />
+                  <PanelText p={p} colors={colors} />
                   <PanelArt p={p} live={live} />
                 </motion.div>
               ) : (
@@ -322,7 +338,7 @@ function HorizontalAccordion({ open, setOpen, live }: { open: number; setOpen: (
                   key="closed"
                   type="button"
                   aria-expanded={false}
-                  aria-label={`Open project ${p.n}: ${p.plainTitle}`}
+                  aria-label={`Open project ${p.n}: ${p.title}`}
                   onClick={() => setOpen(i)}
                   className="absolute inset-0 flex cursor-pointer flex-col items-center justify-between py-7"
                   style={{ width: PILL_W }}
@@ -335,7 +351,7 @@ function HorizontalAccordion({ open, setOpen, live }: { open: number; setOpen: (
                     className="whitespace-nowrap text-[19px] font-semibold tracking-[-0.01em] text-ink"
                     style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
                   >
-                    {p.plainTitle}
+                    {p.title}
                   </span>
                   <span aria-hidden className="grid size-8 place-items-center rounded-full bg-ink text-[16px] leading-none text-white">
                     +
@@ -352,11 +368,11 @@ function HorizontalAccordion({ open, setOpen, live }: { open: number; setOpen: (
 
 /* ---------------- tablet / mobile: vertical accordion ---------------- */
 
-function VerticalAccordion({ open, setOpen, live }: { open: number; setOpen: (i: number) => void; live: boolean }) {
+function VerticalAccordion({ panels, colors, open, setOpen, live }: AccordionProps) {
   const variants = useContentVariants();
   return (
     <div className="flex flex-col gap-3">
-      {PROJECTS.map((p, i) => {
+      {panels.map((p, i) => {
         const isOpen = open === i;
         return (
           <div key={p.n} className="glass overflow-hidden rounded-[28px]">
@@ -368,7 +384,7 @@ function VerticalAccordion({ open, setOpen, live }: { open: number; setOpen: (i:
               className="flex w-full items-center gap-4 px-5 py-4 text-left transition-transform duration-150 active:scale-[.99]"
             >
               <span className="font-mono text-[12px] tracking-[0.12em] text-muted">{p.n}</span>
-              <span className="flex-1 text-[19px] font-semibold tracking-[-0.01em] text-ink">{p.plainTitle}</span>
+              <span className="flex-1 text-[19px] font-semibold tracking-[-0.01em] text-ink">{p.title}</span>
               <span
                 aria-hidden
                 className="grid size-9 place-items-center rounded-full bg-ink text-[16px] leading-none text-white transition-transform duration-300"
@@ -395,7 +411,7 @@ function VerticalAccordion({ open, setOpen, live }: { open: number; setOpen: (i:
                     animate="shown"
                     exit="exit"
                   >
-                    <PanelText p={p} />
+                    <PanelText p={p} colors={colors} />
                     <div className="h-[280px] md:h-auto">
                       <PanelArt p={p} live={live} />
                     </div>

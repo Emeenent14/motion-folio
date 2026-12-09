@@ -1,0 +1,902 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Browser tab and search result title"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Search result and link preview description"
+        },
+        "year": {
+          "default": "2026",
+          "type": "string",
+          "minLength": 1,
+          "description": "Shown in the footer copyright and on the ID card"
+        }
+      },
+      "required": [
+        "title",
+        "description"
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Full name"
+        },
+        "firstName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "initials": {
+          "description": "Shown on the ID card badge; derived from the name if left out",
+          "type": "string",
+          "maxLength": 3
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "description": "e.g. \"Full Stack Developer\""
+        },
+        "roleLines": {
+          "description": "The hero headline on two lines; defaults to the role split in half",
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Small line under the hero headline"
+        },
+        "heroWord": {
+          "description": "Giant faded word behind the hero; defaults to the first name",
+          "type": "string"
+        },
+        "motto": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Quote under Quick Facts and in the footer"
+        }
+      },
+      "required": [
+        "name",
+        "firstName",
+        "role",
+        "tagline",
+        "motto"
+      ]
+    },
+    "links": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+        },
+        "github": {
+          "type": "string",
+          "pattern": "^(https?:\\/\\/|\\/|mailto:)"
+        },
+        "linkedin": {
+          "type": "string",
+          "pattern": "^(https?:\\/\\/|\\/|mailto:)"
+        },
+        "resume": {
+          "description": "Put the file in /public and use its path, e.g. \"/resume.pdf\"",
+          "type": "string",
+          "pattern": "^(https?:\\/\\/|\\/|mailto:)"
+        },
+        "resumeFileName": {
+          "description": "File name the résumé downloads as",
+          "type": "string"
+        }
+      },
+      "required": [
+        "email"
+      ]
+    },
+    "media": {
+      "default": {
+        "heroVideo": null,
+        "heroPoster": null,
+        "idPhoto": null
+      },
+      "type": "object",
+      "properties": {
+        "heroVideo": {
+          "default": null,
+          "description": "Hero video on a white background; the animated avatar is used while null",
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(https?:\\/\\/|\\/|mailto:)"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "heroPoster": {
+          "default": null,
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(https?:\\/\\/|\\/|mailto:)"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idPhoto": {
+          "default": null,
+          "description": "Head-and-shoulders photo for the ID card; the illustration is used while null",
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(https?:\\/\\/|\\/|mailto:)"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "about": {
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "Defaults to \"Hi, I'm\" + first name",
+          "type": "object",
+          "properties": {
+            "sans": {
+              "type": "string",
+              "minLength": 1
+            },
+            "serif": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "sans",
+            "serif"
+          ]
+        },
+        "lead": {
+          "type": "string",
+          "minLength": 1
+        },
+        "secondary": {
+          "type": "string"
+        },
+        "facts": {
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ]
+          }
+        }
+      },
+      "required": [
+        "lead",
+        "facts"
+      ]
+    },
+    "idCard": {
+      "type": "object",
+      "properties": {
+        "strapText": {
+          "description": "Repeating text on the lanyard; defaults to NAME · ROLE",
+          "type": "string"
+        },
+        "title": {
+          "default": "DEVELOPER ID",
+          "type": "string",
+          "minLength": 1
+        },
+        "fields": {
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ]
+          }
+        },
+        "backTitle": {
+          "default": "What I am",
+          "type": "string",
+          "minLength": 1
+        },
+        "backRows": {
+          "maxItems": 6,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sub": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "sub"
+            ]
+          }
+        }
+      },
+      "required": [
+        "fields",
+        "backRows"
+      ]
+    },
+    "skills": {
+      "type": "object",
+      "properties": {
+        "heading": {
+          "default": {
+            "sans": "The periodic table",
+            "serif": "of my stack."
+          },
+          "type": "object",
+          "properties": {
+            "sans": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Plain part of the section heading"
+            },
+            "serif": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Italic serif part that follows it"
+            }
+          },
+          "required": [
+            "sans",
+            "serif"
+          ]
+        },
+        "families": {
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "swatch": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "ring": {
+                "description": "Draw the swatch as an outlined circle (for very light colours)",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "swatch"
+            ]
+          }
+        },
+        "items": {
+          "minItems": 1,
+          "maxItems": 40,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sym": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 3,
+                "description": "1–3 letter symbol shown on the tile"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "family": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Must match one of the family names"
+              },
+              "icon": {
+                "type": "string",
+                "enum": [
+                  "cplusplus",
+                  "java",
+                  "python",
+                  "javascript",
+                  "sql",
+                  "react",
+                  "reactnative",
+                  "html5",
+                  "css",
+                  "tailwind",
+                  "node",
+                  "express",
+                  "rest",
+                  "springboot",
+                  "mongodb",
+                  "postgresql",
+                  "mysql",
+                  "atlas",
+                  "docker",
+                  "git",
+                  "redis",
+                  "jwt",
+                  "postman",
+                  "electron",
+                  "leetcode",
+                  "codechef",
+                  "gfg",
+                  "hackerrank",
+                  "trophy",
+                  "flag"
+                ]
+              },
+              "bg": {
+                "description": "Tile colour; defaults to the family swatch",
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              }
+            },
+            "required": [
+              "sym",
+              "name",
+              "family"
+            ]
+          }
+        }
+      },
+      "required": [
+        "families",
+        "items"
+      ]
+    },
+    "projects": {
+      "type": "object",
+      "properties": {
+        "heading": {
+          "default": {
+            "sans": "Things I've",
+            "serif": "built."
+          },
+          "type": "object",
+          "properties": {
+            "sans": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Plain part of the section heading"
+            },
+            "serif": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Italic serif part that follows it"
+            }
+          },
+          "required": [
+            "sans",
+            "serif"
+          ]
+        },
+        "intro": {
+          "default": "",
+          "type": "string"
+        },
+        "items": {
+          "minItems": 1,
+          "maxItems": 6,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "eyebrow": {
+                "default": "",
+                "type": "string"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "titleAccent": {
+                "description": "Italic serif text after the title",
+                "type": "string"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bullets": {
+                "default": [],
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "tech": {
+                "default": [],
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "moreTech": {
+                "description": "Shown as a \"+N\" chip after the tech list",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "link": {
+                "type": "object",
+                "properties": {
+                  "href": {
+                    "type": "string",
+                    "pattern": "^(https?:\\/\\/|\\/|mailto:)"
+                  },
+                  "label": {
+                    "default": "View project",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "href"
+                ]
+              },
+              "illustration": {
+                "description": "One of the built-in animated illustrations",
+                "type": "string",
+                "enum": [
+                  "policyguard",
+                  "heatmap",
+                  "starcloset"
+                ]
+              },
+              "image": {
+                "description": "Screenshot or artwork, used when there is no illustration",
+                "type": "string",
+                "pattern": "^(https?:\\/\\/|\\/|mailto:)"
+              }
+            },
+            "required": [
+              "title",
+              "description"
+            ]
+          }
+        },
+        "techColors": {
+          "default": {},
+          "description": "Dot colour per tech name, added to the built-in ones",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        }
+      },
+      "required": [
+        "items"
+      ]
+    },
+    "certifications": {
+      "type": "object",
+      "properties": {
+        "heading": {
+          "default": {
+            "sans": "Always",
+            "serif": "learning."
+          },
+          "type": "object",
+          "properties": {
+            "sans": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Plain part of the section heading"
+            },
+            "serif": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Italic serif part that follows it"
+            }
+          },
+          "required": [
+            "sans",
+            "serif"
+          ]
+        },
+        "intro": {
+          "default": "",
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issuer": {
+                "default": "",
+                "type": "string"
+              },
+              "href": {
+                "type": "string",
+                "pattern": "^(https?:\\/\\/|\\/|mailto:)"
+              }
+            },
+            "required": [
+              "title"
+            ]
+          }
+        }
+      },
+      "required": [
+        "items"
+      ]
+    },
+    "experience": {
+      "type": "object",
+      "properties": {
+        "heading": {
+          "default": {
+            "sans": "Education &",
+            "serif": "experience."
+          },
+          "type": "object",
+          "properties": {
+            "sans": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Plain part of the section heading"
+            },
+            "serif": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Italic serif part that follows it"
+            }
+          },
+          "required": [
+            "sans",
+            "serif"
+          ]
+        },
+        "intro": {
+          "default": "",
+          "type": "string"
+        },
+        "items": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "year": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Big number on the timeline"
+              },
+              "tag": {
+                "type": "string",
+                "minLength": 1,
+                "description": "e.g. \"EDUCATION\" or \"EXPERIENCE\""
+              },
+              "highlight": {
+                "description": "Solid dark tag",
+                "type": "boolean"
+              },
+              "dates": {
+                "default": "",
+                "type": "string"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "org": {
+                "default": "",
+                "type": "string"
+              },
+              "stats": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "value"
+                  ]
+                }
+              },
+              "badge": {
+                "type": "string"
+              },
+              "bullets": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "tags": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "year",
+              "tag",
+              "title"
+            ]
+          }
+        },
+        "next": {
+          "default": null,
+          "description": "Dashed closing card on the timeline; null hides it",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "default": "What's next",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "text": {
+                  "default": "",
+                  "type": "string"
+                },
+                "cta": {
+                  "default": "Let's talk",
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "title"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items"
+      ]
+    },
+    "achievements": {
+      "type": "object",
+      "properties": {
+        "heading": {
+          "default": {
+            "sans": "Proud",
+            "serif": "moments."
+          },
+          "type": "object",
+          "properties": {
+            "sans": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Plain part of the section heading"
+            },
+            "serif": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Italic serif part that follows it"
+            }
+          },
+          "required": [
+            "sans",
+            "serif"
+          ]
+        },
+        "closing": {
+          "default": "and counting",
+          "type": "string"
+        },
+        "items": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "icon": {
+                "type": "string",
+                "enum": [
+                  "cplusplus",
+                  "java",
+                  "python",
+                  "javascript",
+                  "sql",
+                  "react",
+                  "reactnative",
+                  "html5",
+                  "css",
+                  "tailwind",
+                  "node",
+                  "express",
+                  "rest",
+                  "springboot",
+                  "mongodb",
+                  "postgresql",
+                  "mysql",
+                  "atlas",
+                  "docker",
+                  "git",
+                  "redis",
+                  "jwt",
+                  "postman",
+                  "electron",
+                  "leetcode",
+                  "codechef",
+                  "gfg",
+                  "hackerrank",
+                  "trophy",
+                  "flag"
+                ]
+              },
+              "caption": {
+                "default": "",
+                "type": "string"
+              },
+              "description": {
+                "default": "",
+                "type": "string"
+              },
+              "prefix": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number"
+              },
+              "suffix": {
+                "type": "string"
+              },
+              "count": {
+                "description": "Count up from 0 as the card arrives",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "icon",
+              "value"
+            ]
+          }
+        }
+      },
+      "required": [
+        "items"
+      ]
+    },
+    "contact": {
+      "default": {
+        "line1": "Let's build",
+        "line2": "something together."
+      },
+      "type": "object",
+      "properties": {
+        "line1": {
+          "default": "Let's build",
+          "type": "string",
+          "minLength": 1
+        },
+        "line2": {
+          "default": "something together.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "required": [
+    "meta",
+    "profile",
+    "links",
+    "about",
+    "idCard",
+    "skills",
+    "projects",
+    "certifications",
+    "experience",
+    "achievements"
+  ],
+  "title": "Portfolio content"
+}

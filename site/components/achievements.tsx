@@ -2,30 +2,11 @@
 
 import { motion, useMotionValueEvent, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { BrandIcon, iconColor, type IconKey } from "@/lib/icons";
+import type { Achievement } from "@/lib/content";
+import { BrandIcon, iconColor } from "@/lib/icons";
+import { useContent } from "./content";
 import { useMediaQuery, usePrefersReducedMotion, useSite, useScrollProgress } from "./providers";
 import { EASE_OUT_EXPO, Heading, SectionLabel } from "./ui";
-
-type Achievement = {
-  name: string;
-  icon: IconKey;
-  caption: string;
-  description: string;
-  prefix?: string;
-  value: number;
-  suffix?: string;
-  /** count up from 0 as the card arrives (only for "N+" stats) */
-  count?: boolean;
-};
-
-const ITEMS: Achievement[] = [
-  { name: "LeetCode", icon: "leetcode", caption: "Problems solved", description: "Data structures, algorithms and daily practice.", value: 450, suffix: "+", count: true },
-  { name: "CodeChef", icon: "codechef", caption: "Problems solved", description: "Competitive programming across contests and practice.", value: 500, suffix: "+", count: true },
-  { name: "GeeksforGeeks", icon: "gfg", caption: "Problems solved", description: "Core CS concepts and interview-style problems.", value: 280, suffix: "+", count: true },
-  { name: "HackerRank", icon: "hackerrank", caption: "Stars earned", description: "Stars earned across HackerRank skill certificates.", value: 20, suffix: "+", count: true },
-  { name: "Department Topper", icon: "trophy", caption: "Data Science Department", description: "B.Tech in Data Science · CGPA 9.07", prefix: "No.", value: 1 },
-  { name: "Myntra WeForShe HackerRamp 2026", icon: "flag", caption: "Team finish", description: "Built StarCloset — Myntra Bharat AI", prefix: "Top", value: 100 },
-];
 
 const CARD_W = 520;
 const CARD_GAP = 24;
@@ -40,11 +21,12 @@ export function Achievements() {
 }
 
 function Header({ progress, headingScale }: { progress?: MotionValue<number>; headingScale?: MotionValue<number> }) {
+  const { achievements } = useContent();
   return (
     <div className="container-x flex items-start justify-between gap-6">
       <motion.div style={{ scale: headingScale ?? 1, transformOrigin: "0% 50%" }}>
         <SectionLabel index="06" label="Achievements" />
-        <Heading sans="Proud" serif="moments." />
+        <Heading sans={achievements.heading.sans} serif={achievements.heading.serif} />
       </motion.div>
       {progress && (
         <div aria-hidden className="mt-3 h-px w-[140px] shrink-0 bg-ink/10">
@@ -56,6 +38,7 @@ function Header({ progress, headingScale }: { progress?: MotionValue<number>; he
 }
 
 function PinnedAchievements() {
+  const ITEMS = useContent().achievements.items;
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [maxX, setMaxX] = useState(0);
@@ -129,6 +112,8 @@ function PinnedCard({ item, index, active, x }: { item: Achievement; index: numb
 }
 
 function ScrollAchievements() {
+  const { achievements } = useContent();
+  const ITEMS = achievements.items;
   const rowRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -171,7 +156,7 @@ function ScrollAchievements() {
       <div className="container-x flex items-start justify-between gap-6">
         <div>
           <SectionLabel index="06" label="Achievements" />
-          <Heading sans="Proud" serif="moments." />
+          <Heading sans={achievements.heading.sans} serif={achievements.heading.serif} />
         </div>
         <div aria-hidden className="mt-3 h-px w-[90px] shrink-0 bg-ink/10">
           <div className="h-full origin-left bg-ink transition-transform duration-150" style={{ transform: `scaleX(${progress})` }} />
@@ -226,6 +211,7 @@ function Card({
   active: boolean;
   value?: MotionValue<number>;
 }) {
+  const total = useContent().achievements.items.length;
   const glow = iconColor(item.icon);
   return (
     <article
@@ -251,7 +237,7 @@ function Card({
       }}
     >
       <span className="absolute right-7 top-7 font-mono text-[12px] tracking-[0.12em] text-muted">
-        {String(index + 1).padStart(2, "0")} / {String(ITEMS.length).padStart(2, "0")}
+        {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
       </span>
 
       <div className="relative size-16">
@@ -293,9 +279,10 @@ function Card({
 
 function EndPiece() {
   const { scrollTo } = useSite();
+  const { closing } = useContent().achievements;
   return (
     <div className="flex shrink-0 items-center gap-4 pl-6">
-      <span className="serif-accent whitespace-nowrap !text-[32px]">and counting</span>
+      {closing && <span className="serif-accent whitespace-nowrap !text-[32px]">{closing}</span>}
       <button
         type="button"
         onClick={() => scrollTo("#contact")}

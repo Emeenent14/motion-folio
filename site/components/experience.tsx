@@ -2,6 +2,8 @@
 
 import { motion, useSpring, useTransform } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ExperienceItem, Portfolio } from "@/lib/content";
+import { useContent } from "./content";
 import { useMediaQuery, usePrefersReducedMotion, useScrollProgress } from "./providers";
 import { Heading, litHandlers, Pill, Reveal, revealTransition, SectionLabel } from "./ui";
 
@@ -35,91 +37,77 @@ function CardHead({ tag, date, solid }: { tag: string; date: string; solid?: boo
   );
 }
 
-const NODES: Node[] = [
-  {
-    year: "2021",
-    side: "left",
-    card: (
-      <>
-        <CardHead tag="EDUCATION" date="2021 — 2023" />
-        <h3 className="mt-5 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink max-sm:text-[24px]">Intermediate (MPC)</h3>
-        <p className="mt-1 text-[16px] text-muted">Sri Chaitanya Junior College · Kakinada</p>
-        <p className="mt-4 text-[16px] text-text">
-          Score <strong className="font-semibold text-ink">90.60%</strong>
-        </p>
-      </>
-    ),
-  },
-  {
-    year: "2023",
-    side: "right",
-    card: (
-      <>
-        <CardHead tag="EDUCATION" date="2023 — 2027" />
-        <h3 className="mt-5 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink max-sm:text-[24px]">B.Tech in Data Science</h3>
-        <p className="mt-1 text-[16px] text-muted">Aditya College of Engineering and Technology · Surampalem</p>
+function ItemCard({ item }: { item: ExperienceItem }) {
+  return (
+    <>
+      <CardHead tag={item.tag} date={item.dates} solid={item.highlight} />
+      <h3 className="mt-5 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink max-sm:text-[24px]">{item.title}</h3>
+      {item.org && <p className="mt-1 text-[16px] text-muted">{item.org}</p>}
+      {(item.stats.length > 0 || item.badge) && (
         <div className="mt-4 flex flex-wrap items-center gap-3 text-[16px] text-text">
-          <span>
-            CGPA <strong className="font-semibold text-ink">9.07</strong>
-          </span>
-          <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-ink px-3.5 text-[13.5px] font-medium text-white">
-            <span aria-hidden>★</span> Department Topper
-          </span>
+          {item.stats.map((s) => (
+            <span key={s.label}>
+              {s.label} <strong className="font-semibold text-ink">{s.value}</strong>
+            </span>
+          ))}
+          {item.badge && (
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-ink px-3.5 text-[13.5px] font-medium text-white">
+              <span aria-hidden>★</span> {item.badge}
+            </span>
+          )}
         </div>
-      </>
-    ),
-  },
-  {
-    year: "2026",
-    side: "left",
-    card: (
-      <>
-        <CardHead tag="EXPERIENCE" date="May — June 2026" solid />
-        <h3 className="mt-5 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink max-sm:text-[24px]">
-          Full Stack Development Intern
-        </h3>
-        <p className="mt-1 text-[16px] text-muted">Technical Hub Pvt Ltd</p>
+      )}
+      {item.bullets.length > 0 && (
         <ul className="mt-4 space-y-1.5 text-[16px] text-text">
-          {["Trained in Full Stack Development with React Native.", "Developed web and mobile applications."].map((b) => (
+          {item.bullets.map((b) => (
             <li key={b} className="flex gap-2.5">
               <span aria-hidden className="mt-[11px] size-1 shrink-0 rounded-full bg-ink" />
               {b}
             </li>
           ))}
         </ul>
+      )}
+      {item.tags.length > 0 && (
         <ul className="mt-4 flex flex-wrap gap-1.5">
-          {["React Native", "Full Stack", "Web", "Mobile"].map((t) => (
+          {item.tags.map((t) => (
             <li key={t} className="rounded-full bg-ink/[0.06] px-3 py-1 text-[12.5px] text-ink">
               {t}
             </li>
           ))}
         </ul>
-      </>
-    ),
-  },
-  {
-    year: "Next",
-    side: "right",
-    next: true,
-    card: (
-      <>
-        <p className="mono-label">What&apos;s next</p>
-        <h3 className="mt-3 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink max-sm:text-[24px]">Your team?</h3>
-        <p className="mt-2 text-[16px] text-text">Open to full-stack roles and ambitious products.</p>
-        <div className="mt-5">
-          <Pill scrollTo="#contact" glyph="right">
-            Let&apos;s talk
-          </Pill>
-        </div>
-      </>
-    ),
-  },
-];
+      )}
+    </>
+  );
+}
+
+function NextCard({ next }: { next: NonNullable<Portfolio["experience"]["next"]> }) {
+  return (
+    <>
+      <p className="mono-label">{next.label}</p>
+      <h3 className="mt-3 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink max-sm:text-[24px]">{next.title}</h3>
+      {next.text && <p className="mt-2 text-[16px] text-text">{next.text}</p>}
+      <div className="mt-5">
+        <Pill scrollTo="#contact" glyph="right">
+          {next.cta}
+        </Pill>
+      </div>
+    </>
+  );
+}
+
+/** Timeline nodes alternate sides, with the optional "what's next" card last. */
+function buildNodes({ items, next }: Portfolio["experience"]): Node[] {
+  const nodes: Node[] = items.map((item) => ({ year: item.year, side: "left", card: <ItemCard item={item} /> }));
+  if (next) nodes.push({ year: "Next", side: "left", next: true, card: <NextCard next={next} /> });
+  return nodes.map((n, i) => ({ ...n, side: i % 2 === 0 ? "left" : "right" }));
+}
 
 /** Fires when the element crosses ~60% of the viewport. */
 const NODE_VIEWPORT = { once: true, margin: "0px 0px -40% 0px" } as const;
 
 export function Experience() {
+  const { experience } = useContent();
+  const nodes = buildNodes(experience);
   const reduced = usePrefersReducedMotion();
   const lineRef = useRef<HTMLDivElement>(null);
   const scrollYProgress = useScrollProgress(lineRef, [0, 0.6], [1, 0.6]);
@@ -152,13 +140,13 @@ export function Experience() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <SectionLabel index="05" label="Experience" />
-            <Heading sans="Education &" serif="experience." />
+            <Heading sans={experience.heading.sans} serif={experience.heading.serif} />
           </div>
-          <Reveal delay={0.15}>
-            <p className="max-w-[300px] text-[15px] leading-relaxed text-muted sm:text-right">
-              From Kakinada to Surampalem to building real apps — one path, scroll to follow it.
-            </p>
-          </Reveal>
+          {experience.intro && (
+            <Reveal delay={0.15}>
+              <p className="max-w-[300px] text-[15px] leading-relaxed text-muted sm:text-right">{experience.intro}</p>
+            </Reveal>
+          )}
         </div>
 
         <div ref={lineRef} className="relative mt-20">
@@ -175,8 +163,8 @@ export function Experience() {
           />
 
           <ol ref={listRef} className="relative space-y-24 lg:space-y-28">
-            {NODES.map((node) => (
-              <TimelineNode key={node.year} node={node} reduced={reduced} drift={isDesktop && !reduced} />
+            {nodes.map((node, i) => (
+              <TimelineNode key={i} node={node} reduced={reduced} drift={isDesktop && !reduced} />
             ))}
           </ol>
         </div>
