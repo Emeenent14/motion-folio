@@ -219,14 +219,33 @@ function splitRole(role: string): [string, string] {
   return [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
 }
 
-/** Validate and fill in defaults. Throws one readable message listing every problem. */
-export function parsePortfolio(input: unknown): Portfolio {
+export type ContentIssue = { path: (string | number)[]; message: string };
+
+/** Validate and fill in defaults, without throwing (used by the builder). */
+export function validatePortfolio(
+  input: unknown,
+): { success: true; data: Portfolio } | { success: false; issues: ContentIssue[] } {
   const result = portfolioSchema.safeParse(input);
   if (!result.success) {
-    const lines = result.error.issues.map((i) => `  • ${i.path.join(".") || "(root)"}: ${i.message}`);
+    return {
+      success: false,
+      issues: result.error.issues.map((i) => ({ path: i.path.map((k) => (typeof k === "symbol" ? String(k) : k)), message: i.message })),
+    };
+  }
+  return { success: true, data: withDerived(result.data) };
+}
+
+/** Validate and fill in defaults. Throws one readable message listing every problem. */
+export function parsePortfolio(input: unknown): Portfolio {
+  const result = validatePortfolio(input);
+  if (!result.success) {
+    const lines = result.issues.map((i) => `  • ${i.path.join(".") || "(root)"}: ${i.message}`);
     throw new Error(`content/portfolio.json is not valid:\n${lines.join("\n")}`);
   }
-  const c = result.data;
+  return result.data;
+}
+
+function withDerived(c: Parsed): Portfolio {
   const { name, firstName, role } = c.profile;
   return {
     ...c,

@@ -2,7 +2,17 @@
 
 Everything personal on the site is in **`portfolio.json`** in this folder: your name, about text, skills, projects, experience, certifications, achievements and links. You shouldn't need to change any component to fill it in.
 
-## Steps
+## The easy way: the builder
+
+Run the site and open **`/builder`** (for example http://localhost:3000/builder). There's a form for every section, and a live preview of the real page next to it.
+
+- **Download JSON** saves your version as `portfolio.json`. Replace `content/portfolio.json` with it and deploy.
+- **Copy share link** gives a link to `/preview` that shows your version to anyone. The whole portfolio is compressed into the link itself, so nothing is uploaded or stored on a server.
+- **Import** loads a `portfolio.json` you saved earlier. The **⋯** menu can start from a blank template or reset to this site's content.
+- Edits are saved in your browser (localStorage), so closing the tab doesn't lose them.
+- Images, videos and the résumé are referenced by path or URL. Put the files in `site/public/` before you deploy.
+
+## By hand
 
 1. Fork or clone the repository, then run `npm install` inside `site/`.
 2. Edit `content/portfolio.json`. VS Code and most other editors read `portfolio.schema.json`, which gives you autocomplete, a description for each field, and errors as you type.
@@ -37,5 +47,6 @@ content/portfolio.json is not valid:
 
 - `lib/content-schema.ts` is the schema (zod). It also fills in derived defaults such as initials and the hero word.
 - `lib/content.ts` loads and validates `portfolio.json` when the site builds.
-- Components read the content with `useContent()` from `components/content.tsx`, so a different content object can be passed to `<ContentProvider>`, for example a live draft in an editor.
+- Components read the content with `useContent()` from `components/content.tsx`. `components/portfolio.tsx` renders the whole page for any content object.
+- The builder (`app/builder`, `components/builder/`) validates each draft in the browser with the same schema, then posts it to the `/preview` iframe (`components/builder/preview-client.tsx`) with `postMessage`.
 - After changing the schema, run `npm run schema` to regenerate `portfolio.schema.json`.

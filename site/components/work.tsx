@@ -96,7 +96,9 @@ export function Work() {
   // this mirror only drives which panel the scroll opens.
   const pin = useMediaQuery(PIN_QUERY, false);
   const fine = useFinePointer();
-  const [open, setOpen] = useState(0);
+  const [openRaw, setOpen] = useState(0);
+  // the builder can remove projects while one is open
+  const open = Math.min(openRaw, count - 1);
   const sectionRef = useRef<HTMLElement>(null);
   const near = useNearViewport(sectionRef);
 
