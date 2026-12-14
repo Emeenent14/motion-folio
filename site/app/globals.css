@@ -394,7 +394,8 @@ body {
 .work-pin { padding-block: 7rem; }
 .work-pin-only { display: none; }
 @media (min-width: 1024px) and (min-height: 820px) and (prefers-reduced-motion: no-preference) {
-  .work-pin { height: 250vh; padding-block: 0; }
+  /* 100vh of stage plus half a screen of scroll per panel (250vh for three) */
+  .work-pin { height: calc(100vh + var(--work-steps, 3) * 50vh); padding-block: 0; }
   .work-pin-stage {
     position: sticky;
     top: 0;

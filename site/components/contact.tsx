@@ -2,8 +2,8 @@
 
 import { motion, useTransform, type MotionStyle, type Variants } from "framer-motion";
 import { useRef } from "react";
-import { site } from "@/lib/site";
 import { DARK_EDGES } from "./backdrop";
+import { useContent, useSectionNumber } from "./content";
 import { useMediaQuery, usePrefersReducedMotion, useScrollProgress } from "./providers";
 import { Pill, Reveal, REVEAL_VIEWPORT, revealTransition, SectionLabel } from "./ui";
 
@@ -62,12 +62,14 @@ function MaskedLine({
 }
 
 export function Contact() {
-  const line1 = "Let's build";
+  const { contact, links, profile, meta } = useContent();
+  const line1 = contact.line1;
   const ref = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
   const isDesktop = useMediaQuery("(min-width: 1024px)", true);
   // overlaps the end of the pinned achievements stage as it fades out
-  const overlap = isDesktop && !reduced;
+  const hasAchievements = useContent().achievements.items.length > 0;
+  const overlap = isDesktop && !reduced && hasAchievements;
 
   // same scroll window as the dark backdrop layer, so text inverts in step with it
   const t = useScrollProgress(ref, DARK_EDGES.start, DARK_EDGES.end);
@@ -100,15 +102,15 @@ export function Contact() {
       }
     >
       <div className="container-x flex flex-1 flex-col">
-        <SectionLabel index="07" label="Contact" />
+        <SectionLabel index={useSectionNumber("contact")} label="Contact" />
         <h2
           className="mt-8 font-bold"
           style={{ fontSize: "clamp(52px, 9.4vw, 150px)", letterSpacing: "-0.05em", lineHeight: 0.95 }}
         >
-          <span className="sr-only">Let&apos;s build something together.</span>
+          <span className="sr-only">{`${contact.line1} ${contact.line2}`}</span>
           <MaskedLine text={line1} color="var(--c-ink)" startDelay={0} />
           <MaskedLine
-            text="something together."
+            text={contact.line2}
             color="var(--c-ghost)"
             lastCharColor="var(--c-ink)"
             startDelay={0.2 + line1.replace(/ /g, "").length * CHAR_STAGGER}
@@ -116,23 +118,31 @@ export function Contact() {
         </h2>
 
         <Reveal delay={0.3} className="mt-14 flex flex-wrap items-center gap-2.5">
-          <Pill href={`mailto:${site.email}`} glyph="up-right" magnetic>
-            {site.email}
+          <Pill href={`mailto:${links.email}`} glyph="up-right" magnetic>
+            {links.email}
           </Pill>
-          <Pill variant="ghost" href={site.github} external glyph="up-right">
-            GitHub
-          </Pill>
-          <Pill variant="ghost" href={site.linkedin} external glyph="up-right">
-            LinkedIn
-          </Pill>
-          <Pill variant="ghost" href={site.resume} download="Lohitha-Damisetti-Resume.pdf" glyph="down">
-            Résumé
-          </Pill>
+          {links.github && (
+            <Pill variant="ghost" href={links.github} external glyph="up-right">
+              GitHub
+            </Pill>
+          )}
+          {links.linkedin && (
+            <Pill variant="ghost" href={links.linkedin} external glyph="up-right">
+              LinkedIn
+            </Pill>
+          )}
+          {links.resume && (
+            <Pill variant="ghost" href={links.resume} download={links.resumeFileName ?? true} glyph="down">
+              Résumé
+            </Pill>
+          )}
         </Reveal>
 
         <footer className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-6 max-sm:mt-24">
-          <p className="mono-label !text-[11px]">© 2026 Lohitha Damisetti</p>
-          <p className="mono-label !text-[11px]">From the database to the last pixel</p>
+          <p className="mono-label !text-[11px]">
+            © {meta.year} {profile.name}
+          </p>
+          <p className="mono-label !text-[11px]">{profile.motto.replace(/[.!]$/, "")}</p>
         </footer>
       </div>
     </motion.section>

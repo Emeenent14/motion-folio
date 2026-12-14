@@ -3,8 +3,8 @@
 import { motion, useMotionTemplate, useSpring, useTransform } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
-import { site } from "@/lib/site";
 import { Character } from "./character";
+import { useContent } from "./content";
 import { useNearViewport, usePrefersReducedMotion, useSite, useScrollProgress } from "./providers";
 import { EASE_OUT_EXPO, Pill, revealTransition } from "./ui";
 import type { MotionValue } from "framer-motion";
@@ -48,10 +48,11 @@ function HeroMedia({
   still: boolean;
 }) {
   const mode = useAvatarMode();
+  const { media, profile } = useContent();
   const { heroPlaying } = useSite();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
-  const useVideo = Boolean(site.heroVideo) && !failed;
+  const useVideo = Boolean(media.heroVideo) && !failed;
   const playing = heroPlaying && active;
 
   // An error can fire before hydration, so check the element state too.
@@ -71,15 +72,15 @@ function HeroMedia({
     return (
       <video
         ref={videoRef}
-        src={site.heroVideo ?? undefined}
-        poster={site.heroPoster ?? undefined}
+        src={media.heroVideo ?? undefined}
+        poster={media.heroPoster ?? undefined}
         autoPlay
         muted
         loop
         playsInline
         preload="auto"
         onError={() => setFailed(true)}
-        aria-label="Lohitha introducing herself"
+        aria-label={`${profile.firstName} introducing themselves`}
         className="h-full w-auto max-w-none object-contain mix-blend-multiply"
       />
     );
@@ -96,6 +97,7 @@ function HeroMedia({
 }
 
 export function Hero() {
+  const { profile, links } = useContent();
   const ref = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
   const near = useNearViewport(ref, "0px");
@@ -178,7 +180,8 @@ export function Hero() {
         style={{
           x: ghostX,
           y: ghostY,
-          fontSize: "25.5vw",
+          // 25.5vw fits a 7-letter word; longer words shrink so they stay on screen
+          fontSize: `${Math.min(25.5, 180 / Math.max(profile.heroWord.length, 1))}vw`,
           letterSpacing: "-0.04em",
           color: "rgba(28,31,51,.065)",
         }}
@@ -187,7 +190,7 @@ export function Hero() {
         transition={{ duration: reduced ? 0 : 0.8, ease: EASE_OUT_EXPO }}
       >
         <motion.span className="block" style={{ y: ghostPY }}>
-          LOHITHA
+          {profile.heroWord}
         </motion.span>
       </motion.div>
 
@@ -213,7 +216,7 @@ export function Hero() {
         style={{ x: textX, y: textY }}
       >
         <motion.p className="mono-label !text-[13px] !text-[#7b809b]" {...rise(0.35)}>
-          Lohitha Damisetti
+          {profile.name}
         </motion.p>
         <h1
           className="mt-3 font-bold text-ink-2 max-sm:!text-[15vw]"
@@ -224,14 +227,15 @@ export function Hero() {
           }}
         >
           <motion.span className="block" {...rise(0.45)}>
-            Full Stack
+            {profile.roleLines[0]}
           </motion.span>
           <motion.span className="block" {...rise(0.55)}>
-            Developer<span className="text-[0.6em] text-muted">.</span>
+            {profile.roleLines[1]}
+            <span className="text-[0.6em] text-muted">.</span>
           </motion.span>
         </h1>
         <motion.p className="mt-4 text-[17px] text-muted max-sm:text-[15px]" {...rise(0.65)}>
-          Creative developer · AI &amp; web technology
+          {profile.tagline}
         </motion.p>
       </motion.div>
 
@@ -253,9 +257,11 @@ export function Hero() {
             <Pill variant="ghost" scrollTo="#contact">
               Let&apos;s talk
             </Pill>
-            <Pill variant="ghost" href={site.resume} download="Lohitha-Damisetti-Resume.pdf" glyph="down">
-              Resume
-            </Pill>
+            {links.resume && (
+              <Pill variant="ghost" href={links.resume} download={links.resumeFileName ?? true} glyph="down">
+                Resume
+              </Pill>
+            )}
           </div>
         </motion.div>
       </motion.div>
