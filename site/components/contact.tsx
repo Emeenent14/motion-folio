@@ -3,7 +3,7 @@
 import { motion, useTransform, type MotionStyle, type Variants } from "framer-motion";
 import { useRef } from "react";
 import { DARK_EDGES } from "./backdrop";
-import { useContent } from "./content";
+import { useContent, useSectionNumber } from "./content";
 import { useMediaQuery, usePrefersReducedMotion, useScrollProgress } from "./providers";
 import { Pill, Reveal, REVEAL_VIEWPORT, revealTransition, SectionLabel } from "./ui";
 
@@ -68,7 +68,8 @@ export function Contact() {
   const reduced = usePrefersReducedMotion();
   const isDesktop = useMediaQuery("(min-width: 1024px)", true);
   // overlaps the end of the pinned achievements stage as it fades out
-  const overlap = isDesktop && !reduced;
+  const hasAchievements = useContent().achievements.items.length > 0;
+  const overlap = isDesktop && !reduced && hasAchievements;
 
   // same scroll window as the dark backdrop layer, so text inverts in step with it
   const t = useScrollProgress(ref, DARK_EDGES.start, DARK_EDGES.end);
@@ -101,7 +102,7 @@ export function Contact() {
       }
     >
       <div className="container-x flex flex-1 flex-col">
-        <SectionLabel index="07" label="Contact" />
+        <SectionLabel index={useSectionNumber("contact")} label="Contact" />
         <h2
           className="mt-8 font-bold"
           style={{ fontSize: "clamp(52px, 9.4vw, 150px)", letterSpacing: "-0.05em", lineHeight: 0.95 }}

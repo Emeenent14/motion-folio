@@ -104,6 +104,7 @@ export const portfolioSchema = z
         .max(40),
     }),
     projects: z.object({
+      label: text.default("Selected Work").describe('Small label above the heading, e.g. "Services"'),
       heading: heading("Things I've", "built."),
       intro: z.string().default(""),
       items: z
@@ -128,8 +129,12 @@ export const portfolioSchema = z
     certifications: z.object({
       heading: heading("Always", "learning."),
       intro: z.string().default(""),
-      items: z.array(z.object({ title: text, issuer: z.string().default(""), href: href.optional() })),
-    }),
+      items: z
+        .array(z.object({ title: text, issuer: z.string().default(""), href: href.optional() }))
+        .default([])
+        .describe("Leave empty to hide the section"),
+    })
+      .prefault({}),
     experience: z.object({
       heading: heading("Education &", "experience."),
       intro: z.string().default(""),
@@ -148,7 +153,8 @@ export const portfolioSchema = z
             tags: z.array(text).default([]),
           }),
         )
-        .min(1),
+        .default([])
+        .describe("Leave empty (and set next to null) to hide the section"),
       next: z
         .object({
           label: text.default("What's next"),
@@ -159,7 +165,8 @@ export const portfolioSchema = z
         .nullable()
         .default(null)
         .describe("Dashed closing card on the timeline; null hides it"),
-    }),
+    })
+      .prefault({}),
     achievements: z.object({
       heading: heading("Proud", "moments."),
       closing: z.string().default("and counting"),
@@ -176,8 +183,10 @@ export const portfolioSchema = z
             count: z.boolean().optional().describe("Count up from 0 as the card arrives"),
           }),
         )
-        .min(1),
-    }),
+        .default([])
+        .describe("Leave empty to hide the section"),
+    })
+      .prefault({}),
     contact: z
       .object({
         line1: text.default("Let's build"),
@@ -265,4 +274,13 @@ function withDerived(c: Parsed): Portfolio {
     about: { ...c.about, heading: c.about.heading ?? { sans: "Hi, I'm", serif: `${firstName}.` } },
     idCard: { ...c.idCard, strapText: c.idCard.strapText || `${name} · ${role}`.toUpperCase() },
   };
+}
+
+/** Sections with nothing to show are left out of the page and the nav. */
+export function hiddenSections(c: Portfolio): Set<string> {
+  const hidden = new Set<string>();
+  if (c.certifications.items.length === 0) hidden.add("certifications");
+  if (c.experience.items.length === 0 && !c.experience.next) hidden.add("experience");
+  if (c.achievements.items.length === 0) hidden.add("achievements");
+  return hidden;
 }

@@ -420,6 +420,12 @@
     "projects": {
       "type": "object",
       "properties": {
+        "label": {
+          "default": "Selected Work",
+          "description": "Small label above the heading, e.g. \"Services\"",
+          "type": "string",
+          "minLength": 1
+        },
         "heading": {
           "default": {
             "sans": "Things I've",
@@ -550,6 +556,7 @@
       ]
     },
     "certifications": {
+      "default": {},
       "type": "object",
       "properties": {
         "heading": {
@@ -580,6 +587,8 @@
           "type": "string"
         },
         "items": {
+          "default": [],
+          "description": "Leave empty to hide the section",
           "type": "array",
           "items": {
             "type": "object",
@@ -602,12 +611,10 @@
             ]
           }
         }
-      },
-      "required": [
-        "items"
-      ]
+      }
     },
     "experience": {
+      "default": {},
       "type": "object",
       "properties": {
         "heading": {
@@ -638,7 +645,8 @@
           "type": "string"
         },
         "items": {
-          "minItems": 1,
+          "default": [],
+          "description": "Leave empty (and set next to null) to hide the section",
           "type": "array",
           "items": {
             "type": "object",
@@ -752,12 +760,10 @@
             }
           ]
         }
-      },
-      "required": [
-        "items"
-      ]
+      }
     },
     "achievements": {
+      "default": {},
       "type": "object",
       "properties": {
         "heading": {
@@ -788,7 +794,8 @@
           "type": "string"
         },
         "items": {
-          "minItems": 1,
+          "default": [],
+          "description": "Leave empty to hide the section",
           "type": "array",
           "items": {
             "type": "object",
@@ -861,10 +868,7 @@
             ]
           }
         }
-      },
-      "required": [
-        "items"
-      ]
+      }
     },
     "contact": {
       "default": {
@@ -893,10 +897,7 @@
     "about",
     "idCard",
     "skills",
-    "projects",
-    "certifications",
-    "experience",
-    "achievements"
+    "projects"
   ],
   "title": "Portfolio content"
 }

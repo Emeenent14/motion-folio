@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useTransform } from "framer-motion";
 import { useRef, useState } from "react";
 import { BrandIcon } from "@/lib/icons";
 import type { Portfolio, SkillItem } from "@/lib/content";
-import { useContent } from "./content";
+import { useContent, useSectionNumber } from "./content";
 import { useFinePointer, useMediaQuery, usePrefersReducedMotion, useScrollProgress } from "./providers";
 import { Heading, Reveal, REVEAL_VIEWPORT, revealTransition, SectionLabel } from "./ui";
 
@@ -75,7 +75,7 @@ export function Skills() {
   return (
     <section id="skills" className="section-glow relative py-28">
       <div className="container-x">
-        <SectionLabel index="02" label="Skills" />
+        <SectionLabel index={useSectionNumber("skills")} label="Skills" />
         <Heading sans={skills.heading.sans} serif={skills.heading.serif} />
         <Reveal delay={0.1}>
           <p className="mt-5 max-w-[420px] text-[16px] leading-relaxed text-muted">

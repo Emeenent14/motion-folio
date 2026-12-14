@@ -2,8 +2,8 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { navItems, sectionOrder, type SectionId } from "@/lib/site";
-import { useContent } from "./content";
+import { sectionOrder, type SectionId } from "@/lib/site";
+import { useContent, useNavItems } from "./content";
 import { useSite } from "./providers";
 import { EASE_OUT_EXPO } from "./ui";
 
@@ -124,6 +124,7 @@ function Logo({ collapsed }: { collapsed: boolean }) {
 }
 
 function Nav({ active }: { active: SectionId }) {
+  const nav = useNavItems();
   const { scrollTo } = useSite();
   const [open, setOpen] = useState(false);
 
@@ -154,7 +155,7 @@ function Nav({ active }: { active: SectionId }) {
         }}
       >
         <ul className="flex items-center">
-          {navItems.map((item) => {
+          {nav.map((item) => {
             const isActive = active === item.id;
             return (
               <li key={item.id} className="relative">
@@ -234,7 +235,7 @@ function Nav({ active }: { active: SectionId }) {
               transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
             >
               <ul>
-                {navItems.map((item) => {
+                {nav.map((item) => {
                   const isActive = active === item.id;
                   return (
                     <li key={item.id}>

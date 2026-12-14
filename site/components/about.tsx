@@ -1,6 +1,6 @@
 "use client";
 
-import { useContent } from "./content";
+import { useContent, useSectionNumber } from "./content";
 import { IdCard } from "./id-card";
 import { Heading, Pill, Reveal, SectionLabel } from "./ui";
 
@@ -11,7 +11,7 @@ export function About() {
       <div className="container-x about-grid">
         {/* text */}
         <div className="about-text lg:pt-6">
-          <SectionLabel index="01" label="About" />
+          <SectionLabel index={useSectionNumber("about")} label="About" />
           <Heading sans={about.heading.sans} serif={about.heading.serif} />
           <Reveal delay={0.1}>
             <p className="mt-7 max-w-[580px] text-[19px] leading-[1.6] text-text max-sm:text-[17px]">{about.lead}</p>

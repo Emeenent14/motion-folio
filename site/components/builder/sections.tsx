@@ -216,6 +216,7 @@ function SkillsSection() {
 function ProjectsSection() {
   return (
     <Section title="Projects" path={[["projects"]]} target="#work">
+      <Text path={["projects", "label"]} label="Small label" placeholder="Selected Work" />
       <HeadingField path={["projects", "heading"]} defaults={["Things I've", "built."]} />
       <TextArea path={["projects", "intro"]} label="Intro" rows={2} />
       <ItemList<Titled>
@@ -294,7 +295,6 @@ function ExperienceSection() {
       <ItemList<{ year?: string; title?: string }>
         path={["experience", "items"]}
         label="Timeline"
-        min={1}
         itemLabel={(e) => [e.year, e.title].filter(Boolean).join(" · ")}
         newItem={() => ({ year: String(new Date().getFullYear()), tag: "EXPERIENCE", title: "Role", org: "Company" })}
       >
@@ -369,7 +369,6 @@ function AchievementsSection() {
       <ItemList<{ name?: string }>
         path={["achievements", "items"]}
         label="Achievements"
-        min={1}
         itemLabel={(a) => a.name ?? ""}
         newItem={() => ({ name: "New achievement", icon: "trophy", value: 1 })}
       >

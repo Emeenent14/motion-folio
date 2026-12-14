@@ -3,7 +3,7 @@
 import { motion, useSpring, useTransform } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ExperienceItem, Portfolio } from "@/lib/content";
-import { useContent } from "./content";
+import { useContent, useSectionNumber } from "./content";
 import { useMediaQuery, usePrefersReducedMotion, useScrollProgress } from "./providers";
 import { Heading, litHandlers, Pill, Reveal, revealTransition, SectionLabel } from "./ui";
 
@@ -107,6 +107,12 @@ const NODE_VIEWPORT = { once: true, margin: "0px 0px -40% 0px" } as const;
 
 export function Experience() {
   const { experience } = useContent();
+  if (experience.items.length === 0 && !experience.next) return null;
+  return <ExperienceSection />;
+}
+
+function ExperienceSection() {
+  const { experience } = useContent();
   const nodes = buildNodes(experience);
   const reduced = usePrefersReducedMotion();
   const lineRef = useRef<HTMLDivElement>(null);
@@ -139,7 +145,7 @@ export function Experience() {
       <div className="container-x">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <SectionLabel index="05" label="Experience" />
+            <SectionLabel index={useSectionNumber("experience")} label="Experience" />
             <Heading sans={experience.heading.sans} serif={experience.heading.serif} />
           </div>
           {experience.intro && (

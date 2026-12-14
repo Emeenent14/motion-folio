@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { useFinePointer, useMediaQuery, useNearViewport, usePrefersReducedMotion, useScrollProgress } from "./providers";
 import { EASE_OUT_EXPO, Heading, litHandlers, Pill, Reveal, SectionLabel } from "./ui";
 import type { Project as ContentProject } from "@/lib/content";
-import { useContent } from "./content";
+import { useContent, useSectionNumber } from "./content";
 import { HeatmapIllustration, PolicyGuardIllustration, StarClosetIllustration } from "./work-illustrations";
 
 /** A project from content/portfolio.json, with what the panels need precomputed. */
@@ -119,7 +119,7 @@ export function Work() {
   const header = (
     <div className="flex flex-wrap items-end justify-between gap-6">
       <div>
-        <SectionLabel index="03" label="Selected Work" />
+        <SectionLabel index={useSectionNumber("work")} label={projects.label} />
         <Heading sans={projects.heading.sans} serif={projects.heading.serif} />
       </div>
       <Reveal delay={0.15} className="sm:text-right">

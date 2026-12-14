@@ -2,11 +2,17 @@
 
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from "framer-motion";
 import { useRef, useState } from "react";
-import { useContent } from "./content";
+import { useContent, useSectionNumber } from "./content";
 import { usePrefersReducedMotion, useScrollProgress } from "./providers";
 import { Heading, Reveal, REVEAL_VIEWPORT, revealTransition, SectionLabel } from "./ui";
 
 export function Certifications() {
+  const { certifications } = useContent();
+  if (certifications.items.length === 0) return null;
+  return <CertificationsSection />;
+}
+
+function CertificationsSection() {
   const { certifications } = useContent();
   const CERTS = certifications.items;
   const reduced = usePrefersReducedMotion();
@@ -62,7 +68,7 @@ export function Certifications() {
     <section id="certifications" className="section-glow relative py-28">
       <div className="container-x grid gap-12 lg:grid-cols-[40%_52%] lg:justify-between lg:gap-0">
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <SectionLabel index="04" label="Certifications" />
+          <SectionLabel index={useSectionNumber("certifications")} label="Certifications" />
           <Heading sans={certifications.heading.sans} serif={certifications.heading.serif} stacked />
           {certifications.intro && (
             <Reveal delay={0.15}>

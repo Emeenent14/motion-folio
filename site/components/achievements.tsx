@@ -4,7 +4,7 @@ import { motion, useMotionValueEvent, useTransform, type MotionValue } from "fra
 import { useEffect, useRef, useState } from "react";
 import type { Achievement } from "@/lib/content";
 import { BrandIcon, iconColor } from "@/lib/icons";
-import { useContent } from "./content";
+import { useContent, useSectionNumber } from "./content";
 import { useMediaQuery, usePrefersReducedMotion, useSite, useScrollProgress } from "./providers";
 import { EASE_OUT_EXPO, Heading, SectionLabel } from "./ui";
 
@@ -15,6 +15,12 @@ const STEP = CARD_W + CARD_GAP;
 const TRAVEL_END = 0.88;
 
 export function Achievements() {
+  const { achievements } = useContent();
+  if (achievements.items.length === 0) return null;
+  return <AchievementsSection />;
+}
+
+function AchievementsSection() {
   const isDesktop = useMediaQuery("(min-width: 1024px)", true);
   const reduced = usePrefersReducedMotion();
   return isDesktop && !reduced ? <PinnedAchievements /> : <ScrollAchievements />;
@@ -25,7 +31,7 @@ function Header({ progress, headingScale }: { progress?: MotionValue<number>; he
   return (
     <div className="container-x flex items-start justify-between gap-6">
       <motion.div style={{ scale: headingScale ?? 1, transformOrigin: "0% 50%" }}>
-        <SectionLabel index="06" label="Achievements" />
+        <SectionLabel index={useSectionNumber("achievements")} label="Achievements" />
         <Heading sans={achievements.heading.sans} serif={achievements.heading.serif} />
       </motion.div>
       {progress && (
@@ -155,7 +161,7 @@ function ScrollAchievements() {
     <section id="achievements" className="relative pb-16 pt-28">
       <div className="container-x flex items-start justify-between gap-6">
         <div>
-          <SectionLabel index="06" label="Achievements" />
+          <SectionLabel index={useSectionNumber("achievements")} label="Achievements" />
           <Heading sans={achievements.heading.sans} serif={achievements.heading.serif} />
         </div>
         <div aria-hidden className="mt-3 h-px w-[90px] shrink-0 bg-ink/10">
